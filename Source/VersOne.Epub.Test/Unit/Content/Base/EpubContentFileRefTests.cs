@@ -1,4 +1,5 @@
-﻿using VersOne.Epub.Environment;
+﻿using System.Text;
+using VersOne.Epub.Environment;
 using VersOne.Epub.Test.Unit.Mocks;
 
 namespace VersOne.Epub.Test.Unit.Content.Base
@@ -17,6 +18,10 @@ namespace VersOne.Epub.Test.Unit.Content.Base
         private const string REMOTE_BYTE_FILE_HREF = "https://example.com/books/123/image.jpg";
         private const EpubContentType BYTE_FILE_CONTENT_TYPE = EpubContentType.IMAGE_JPEG;
         private const string BYTE_FILE_CONTENT_MIME_TYPE = "image/jpeg";
+        private const string LOCAL_SVG_FILE_NAME = "image.svg";
+        private const string LOCAL_SVG_FILE_PATH = $"{CONTENT_DIRECTORY_PATH}/{LOCAL_SVG_FILE_NAME}";
+        private const string SVG_FILE_CONTENT = "<svg xmlns='http://www.w3.org/2000/svg'><title>Test SVG</title></svg>";
+        private const string SVG_FILE_CONTENT_MIME_TYPE = "image/svg+xml";
 
         private static readonly byte[] BYTE_FILE_CONTENT = [0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46];
 
@@ -228,6 +233,44 @@ namespace VersOne.Epub.Test.Unit.Content.Base
                 new(LocalByteFileRefMetadata, LOCAL_BYTE_FILE_PATH, testZipFileEntry, testEpubContentLoader);
             byte[] content = await epubLocalByteContentFileRef.ReadContentAsBytesAsync();
             Assert.Equal(BYTE_FILE_CONTENT, content);
+        }
+
+        [Fact(DisplayName = "Converting a local text content file reference to a byte content file reference should preserve metadata and allow reading bytes")]
+        public void LocalTextContentFileRefAsByteContentFileRefTest()
+        {
+            TestZipFileEntry testZipFileEntry = new(TEXT_FILE_CONTENT);
+            TestEpubContentLoader testEpubContentLoader = new(TEXT_FILE_CONTENT);
+            EpubLocalTextContentFileRef epubLocalTextContentFileRef =
+                new(LocalTextFileRefMetadata, LOCAL_TEXT_FILE_PATH, testZipFileEntry, testEpubContentLoader);
+            EpubLocalByteContentFileRef epubLocalByteContentFileRef = epubLocalTextContentFileRef.AsEpubLocalByteContentFileRef();
+            Assert.Equal(LOCAL_TEXT_FILE_NAME, epubLocalByteContentFileRef.Key);
+            Assert.Equal(TEXT_FILE_CONTENT_TYPE, epubLocalByteContentFileRef.ContentType);
+            Assert.Equal(TEXT_FILE_CONTENT_MIME_TYPE, epubLocalByteContentFileRef.ContentMimeType);
+            Assert.Equal(LOCAL_TEXT_FILE_PATH, epubLocalByteContentFileRef.FilePath);
+            Assert.Equal(testZipFileEntry, epubLocalByteContentFileRef.ContentFileEntry);
+            Assert.Equal(EpubContentLocation.LOCAL, epubLocalByteContentFileRef.ContentLocation);
+            Assert.Equal(EpubContentFileType.BYTE_ARRAY, epubLocalByteContentFileRef.ContentFileType);
+            Assert.Equal(Encoding.UTF8.GetBytes(TEXT_FILE_CONTENT), epubLocalByteContentFileRef.ReadContent());
+            Assert.Equal(TEXT_FILE_CONTENT, epubLocalTextContentFileRef.ReadContent());
+        }
+
+        [Fact(DisplayName = "Converting a local byte content file reference to a text content file reference should preserve metadata and allow reading text")]
+        public void LocalByteContentFileRefAsTextContentFileRefTest()
+        {
+            EpubContentFileRefMetadata svgMetadata = new(LOCAL_SVG_FILE_NAME, EpubContentType.IMAGE_SVG, SVG_FILE_CONTENT_MIME_TYPE);
+            TestZipFileEntry testZipFileEntry = new(SVG_FILE_CONTENT);
+            TestEpubContentLoader testEpubContentLoader = new(SVG_FILE_CONTENT);
+            EpubLocalByteContentFileRef epubLocalByteContentFileRef = new(svgMetadata, LOCAL_SVG_FILE_PATH, testZipFileEntry, testEpubContentLoader);
+            EpubLocalTextContentFileRef epubLocalTextContentFileRef = epubLocalByteContentFileRef.AsEpubLocalTextContentFileRef();
+            Assert.Equal(LOCAL_SVG_FILE_NAME, epubLocalTextContentFileRef.Key);
+            Assert.Equal(EpubContentType.IMAGE_SVG, epubLocalTextContentFileRef.ContentType);
+            Assert.Equal(SVG_FILE_CONTENT_MIME_TYPE, epubLocalTextContentFileRef.ContentMimeType);
+            Assert.Equal(LOCAL_SVG_FILE_PATH, epubLocalTextContentFileRef.FilePath);
+            Assert.Equal(testZipFileEntry, epubLocalTextContentFileRef.ContentFileEntry);
+            Assert.Equal(EpubContentLocation.LOCAL, epubLocalTextContentFileRef.ContentLocation);
+            Assert.Equal(EpubContentFileType.TEXT, epubLocalTextContentFileRef.ContentFileType);
+            Assert.Equal(SVG_FILE_CONTENT, epubLocalTextContentFileRef.ReadContent());
+            Assert.Equal(Encoding.UTF8.GetBytes(SVG_FILE_CONTENT), epubLocalByteContentFileRef.ReadContent());
         }
 
         [Fact(DisplayName = "Getting local content file stream synchronously should succeed")]
