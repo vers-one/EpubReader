@@ -49,5 +49,15 @@ namespace VersOne.Epub
         {
             return ReadContentAsBytesAsync();
         }
+
+        /// <summary>
+        /// Creates a text content file reference for the same local content file.
+        /// The returned reference shares the same metadata, file path, ZIP archive entry reference, and content loader as this reference.
+        /// </summary>
+        /// <returns>A new <see cref="EpubLocalTextContentFileRef" /> instance for the same local content file.</returns>
+        public EpubLocalTextContentFileRef AsEpubLocalTextContentFileRef()
+        {
+            return new EpubLocalTextContentFileRef(Metadata, FilePath, ContentFileEntry, EpubContentLoader);
+        }
     }
 }
