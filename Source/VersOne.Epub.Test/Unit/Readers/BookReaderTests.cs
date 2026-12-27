@@ -210,6 +210,17 @@ namespace VersOne.Epub.Test.Unit.Readers
             EpubBookComparer.CompareEpubBooks(expectedEpubBook, actualEpubBook);
         }
 
+        [Fact(DisplayName = "Reading a book with an SVG content document in spine and navigation should succeed")]
+        public async Task ReadBookWithSvgContentDocumentTest()
+        {
+            TestZipFile testEpubFile = TestEpubFiles.CreateMinimalTestEpubFileWithSvgContentDocument();
+            environmentDependencies.FileSystem = new TestFileSystem(EPUB_FILE_PATH, testEpubFile);
+            EpubBook expectedEpubBook = TestEpubBooks.CreateMinimalTestEpubBookWithSvgContentDocument(EPUB_FILE_PATH);
+            BookReader bookReader = new(environmentDependencies, null);
+            EpubBook? actualEpubBook = await bookReader.ReadBookAsync(EPUB_FILE_PATH);
+            EpubBookComparer.CompareEpubBooks(expectedEpubBook, actualEpubBook);
+        }
+
         [Fact(DisplayName = "Reading a full EPUB book with null ContentDownloaderOptions should succeed")]
         public void ReadBookFromFileWithNullContentDownloaderOptionsTest()
         {

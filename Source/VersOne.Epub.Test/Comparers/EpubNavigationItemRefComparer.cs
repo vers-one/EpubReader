@@ -21,7 +21,7 @@
             Assert.Equal(expected.Type, actual.Type);
             Assert.Equal(expected.Title, actual.Title);
             EpubNavigationItemComparer.CompareNavigationItemLinks(expected.Link, actual.Link);
-            Assert.Equal(expected.HtmlContentFileRef, actual.HtmlContentFileRef);
+            EpubContentRefComparer.CompareEpubLocalContentFileRefs(expected.ContentFileRef, actual.ContentFileRef);
             CompareNavigationItemRefLists(expected.NestedItems, actual.NestedItems);
         }
     }

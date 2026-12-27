@@ -1,12 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 namespace VersOne.Epub
 {
     /// <summary>
     /// A single navigation element of the book (typically within the table of contents).
     /// Depending on the value of the <see cref="Type" /> property, it can act either as a header or as a navigation link.
-    /// Unlike <see cref="EpubNavigationItemRef" />, this class contains the <see cref="HtmlContentFile" /> property
+    /// Unlike <see cref="EpubNavigationItemRef" />, this class contains the <see cref="ContentFile" /> property
     /// which (if it's not <c>null</c>) holds the whole content of the file referenced by this navigation element.
     /// </summary>
     public class EpubNavigationItem
@@ -17,17 +18,18 @@ namespace VersOne.Epub
         /// <param name="type">The value determining whether this navigation item acts as a header or as a navigation link.</param>
         /// <param name="title">The title of the navigation element (which is either the text of the header or the title of the navigation link).</param>
         /// <param name="link">The link of the navigation element if it acts as a navigation link or <c>null</c> if it acts as a header.</param>
-        /// <param name="htmlContentFile">
+        /// <param name="contentFile">
         /// The EPUB content file referenced by the navigation element or <c>null</c> if the value of the <paramref name="link" /> parameter is <c>null</c>.
         /// </param>
         /// <param name="nestedItems">A list of child navigation elements constituting the nested navigational hierarchy within the navigation element.</param>
         /// <exception cref="ArgumentNullException">The <paramref name="title" /> parameter is <c>null</c>.</exception>
-        public EpubNavigationItem(EpubNavigationItemType type, string title, EpubNavigationItemLink? link, EpubLocalTextContentFile? htmlContentFile, List<EpubNavigationItem>? nestedItems)
+        public EpubNavigationItem(EpubNavigationItemType type, string title, EpubNavigationItemLink? link, EpubLocalTextContentFile? contentFile,
+            List<EpubNavigationItem>? nestedItems)
         {
             Type = type;
             Title = title ?? throw new ArgumentNullException(nameof(title));
             Link = link;
-            HtmlContentFile = htmlContentFile;
+            ContentFile = contentFile;
             NestedItems = nestedItems ?? new List<EpubNavigationItem>();
         }
 
@@ -49,7 +51,14 @@ namespace VersOne.Epub
         /// <summary>
         /// Gets the EPUB content file referenced by the navigation element or <c>null</c> if the value of the <see cref="Link" /> property is <c>null</c>.
         /// </summary>
-        public EpubLocalTextContentFile? HtmlContentFile { get; }
+        public EpubLocalTextContentFile? ContentFile { get; }
+
+        /// <summary>
+        /// Gets the EPUB content file referenced by the navigation element or <c>null</c> if the value of the <see cref="Link" /> property is <c>null</c>.
+        /// </summary>
+        [Obsolete("Use ContentFile instead.")]
+        [SuppressMessage("Major Code Smell", "S1133", Justification = "This property will be deleted in 3.4.0")]
+        public EpubLocalTextContentFile? HtmlContentFile => ContentFile;
 
         /// <summary>
         /// <para>Gets a list of child navigation elements constituting the nested navigational hierarchy within the navigation element.</para>

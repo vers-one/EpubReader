@@ -18,6 +18,7 @@
                     IgnoreMissingManifestItems = true;
                     SkipSpineItemsReferencingRemoteContent = true;
                     IgnoreMissingContentFiles = true;
+                    IgnoreContentFileIsNotContentDocumentError = true;
                     break;
             }
         }
@@ -44,7 +45,7 @@
 
         /// <summary>
         /// <para>
-        /// Gets or sets a value indicating whether EPUB spine reader should skip EPUB spine items referencing remote HTML files.
+        /// Gets or sets a value indicating whether EPUB spine reader should skip EPUB spine items referencing remote content documents.
         /// </para>
         /// <para>
         /// If it's set to <c>false</c> and a EPUB spine item is referencing a manifest item
@@ -65,12 +66,12 @@
         /// <summary>
         /// <para>
         /// Gets or sets a value indicating whether EPUB spine reader should ignore the error when the content file referenced by
-        /// a EPUB spine item is missing.
+        /// a EPUB spine item is missing in the EPUB book.
         /// </para>
         /// <para>
         /// If it's set to <c>false</c> and an EPUB spine item is referencing a manifest item
-        /// which is pointing to a non-existent HTML file within the EPUB book,
-        /// then the "Incorrect EPUB manifest: HTML content file with href = ... is missing in the book." exception will be thrown.
+        /// which is pointing to a non-existent content file within the EPUB book,
+        /// then the "Incorrect EPUB manifest: content file with href = ... is missing in the book." exception will be thrown.
         /// This exception can be suppressed by setting this property to <c>true</c>, in which case the reader
         /// will skip the invalid spine item. As a result, the <see cref="EpubBook.ReadingOrder" /> collection
         /// and the data returned by the <see cref="EpubBookRef.GetReadingOrder" /> and
@@ -82,5 +83,27 @@
         /// </para>
         /// </summary>
         public bool IgnoreMissingContentFiles { get; set; }
+
+        /// <summary>
+        /// <para>
+        /// Gets or sets a value indicating whether EPUB spine reader should ignore the error when the content file referenced by
+        /// a EPUB spine item is not a valid EPUB content document.
+        /// </para>
+        /// <para>
+        /// If it's set to <c>false</c> and an EPUB spine item is referencing a manifest item
+        /// which is pointing to an existing content file within the EPUB book that is not a valid EPUB content document
+        /// (i.e. neither an XHTML nor an SVG content document),
+        /// then the "Incorrect EPUB manifest: content file with href = ... is not an EPUB content document." exception will be thrown.
+        /// This exception can be suppressed by setting this property to <c>true</c>, in which case the reader
+        /// will skip the invalid spine item. As a result, the <see cref="EpubBook.ReadingOrder" /> collection
+        /// and the data returned by the <see cref="EpubBookRef.GetReadingOrder" /> and
+        /// the <see cref="EpubBookRef.GetReadingOrderAsync" /> methods will be missing the text content
+        /// referenced by the invalid spine item.
+        /// </para>
+        /// <para>
+        /// Default value is <c>false</c>.
+        /// </para>
+        /// </summary>
+        public bool IgnoreContentFileIsNotContentDocumentError { get; set; }
     }
 }

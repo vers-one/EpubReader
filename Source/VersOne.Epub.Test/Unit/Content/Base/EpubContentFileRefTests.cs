@@ -1,29 +1,29 @@
 ﻿using System.Text;
 using VersOne.Epub.Environment;
 using VersOne.Epub.Test.Unit.Mocks;
+using VersOne.Epub.Test.Unit.TestData;
 
 namespace VersOne.Epub.Test.Unit.Content.Base
 {
     public class EpubContentFileRefTests
     {
-        private const string CONTENT_DIRECTORY_PATH = "Content";
-        private const string LOCAL_TEXT_FILE_NAME = "test.html";
-        private const string LOCAL_TEXT_FILE_PATH = $"{CONTENT_DIRECTORY_PATH}/{LOCAL_TEXT_FILE_NAME}";
-        private const string REMOTE_TEXT_FILE_HREF = "https://example.com/books/123/test.html";
-        private const string TEXT_FILE_CONTENT = "<html><head><title>Test HTML</title></head><body><h1>Test content</h1></body></html>";
-        private const EpubContentType TEXT_FILE_CONTENT_TYPE = EpubContentType.XHTML_1_1;
-        private const string TEXT_FILE_CONTENT_MIME_TYPE = "application/xhtml+xml";
-        private const string LOCAL_BYTE_FILE_NAME = "image.jpg";
-        private const string LOCAL_BYTE_FILE_PATH = $"{CONTENT_DIRECTORY_PATH}/{LOCAL_BYTE_FILE_NAME}";
-        private const string REMOTE_BYTE_FILE_HREF = "https://example.com/books/123/image.jpg";
-        private const EpubContentType BYTE_FILE_CONTENT_TYPE = EpubContentType.IMAGE_JPEG;
-        private const string BYTE_FILE_CONTENT_MIME_TYPE = "image/jpeg";
-        private const string LOCAL_SVG_FILE_NAME = "image.svg";
-        private const string LOCAL_SVG_FILE_PATH = $"{CONTENT_DIRECTORY_PATH}/{LOCAL_SVG_FILE_NAME}";
-        private const string SVG_FILE_CONTENT = "<svg xmlns='http://www.w3.org/2000/svg'><title>Test SVG</title></svg>";
-        private const string SVG_FILE_CONTENT_MIME_TYPE = "image/svg+xml";
+        private const string LOCAL_TEXT_FILE_NAME = TestEpubData.CHAPTER1_FILE_NAME;
+        private const string LOCAL_TEXT_FILE_PATH = TestEpubData.CHAPTER1_FILE_PATH;
+        private const string REMOTE_TEXT_FILE_HREF = TestEpubData.REMOTE_HTML_CONTENT_FILE_HREF;
+        private const string TEXT_FILE_CONTENT = TestEpubFiles.CHAPTER1_FILE_CONTENT;
+        private const EpubContentType TEXT_FILE_CONTENT_TYPE = TestEpubData.HTML_CONTENT_TYPE;
+        private const string TEXT_FILE_CONTENT_MIME_TYPE = TestEpubData.HTML_CONTENT_MIME_TYPE;
+        private const string LOCAL_BYTE_FILE_NAME = TestEpubData.IMAGE_JPEG1_FILE_NAME;
+        private const string LOCAL_BYTE_FILE_PATH = TestEpubData.IMAGE_JPEG1_FILE_PATH;
+        private const string REMOTE_BYTE_FILE_HREF = TestEpubData.REMOTE_IMAGE_CONTENT_FILE_HREF;
+        private const EpubContentType BYTE_FILE_CONTENT_TYPE = TestEpubData.IMAGE_JPEG_CONTENT_TYPE;
+        private const string BYTE_FILE_CONTENT_MIME_TYPE = TestEpubData.IMAGE_JPEG_CONTENT_MIME_TYPE;
+        private const string LOCAL_SVG_FILE_NAME = TestEpubData.IMAGE_SVG_FILE_NAME;
+        private const string LOCAL_SVG_FILE_PATH = TestEpubData.IMAGE_SVG_FILE_PATH;
+        private const string SVG_FILE_CONTENT = TestEpubFiles.IMAGE_SVG_TEXT_FILE_CONTENT;
+        private const string SVG_FILE_CONTENT_MIME_TYPE = TestEpubData.IMAGE_SVG_CONTENT_MIME_TYPE;
 
-        private static readonly byte[] BYTE_FILE_CONTENT = [0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46];
+        private static readonly byte[] BYTE_FILE_CONTENT = TestEpubFiles.IMAGE_JPEG1_FILE_CONTENT;
 
         private static EpubContentFileRefMetadata LocalTextFileRefMetadata => new(LOCAL_TEXT_FILE_NAME, TEXT_FILE_CONTENT_TYPE, TEXT_FILE_CONTENT_MIME_TYPE);
 

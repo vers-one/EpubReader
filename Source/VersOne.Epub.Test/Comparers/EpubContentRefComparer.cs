@@ -1,4 +1,6 @@
-﻿namespace VersOne.Epub.Test.Comparers
+﻿using VersOne.Epub.Environment;
+
+namespace VersOne.Epub.Test.Comparers
 {
     internal static class EpubContentRefComparer
     {
@@ -26,7 +28,7 @@
             {
                 Assert.NotNull(actual);
                 Assert.Equal(expected.FilePath, actual.FilePath);
-                Assert.Equal(expected.ContentFileEntry, actual.ContentFileEntry);
+                CompareContentFileEntries(expected.ContentFileEntry, actual.ContentFileEntry);
             }
         }
 
@@ -69,6 +71,20 @@
                 Assert.Equal(expected.ContentLocation, actual.ContentLocation);
                 Assert.Equal(expected.ContentType, actual.ContentType);
                 Assert.Equal(expected.ContentMimeType, actual.ContentMimeType);
+            }
+        }
+
+        private static void CompareContentFileEntries(IZipFileEntry? expected, IZipFileEntry? actual)
+        {
+            if (expected == null)
+            {
+                Assert.Null(actual);
+            }
+            else
+            {
+                Assert.NotNull(actual);
+                Assert.Equal(expected.CompressedLength, actual.CompressedLength);
+                Assert.Equal(expected.Length, actual.Length);
             }
         }
     }

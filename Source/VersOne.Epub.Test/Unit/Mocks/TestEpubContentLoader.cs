@@ -13,15 +13,15 @@ namespace VersOne.Epub.Test.Unit.Mocks
             stream = null;
         }
 
-        public TestEpubContentLoader(string textContent)
+        public TestEpubContentLoader(string? textContent)
         {
-            byteContent = Encoding.UTF8.GetBytes(textContent);
+            byteContent = textContent != null ? Encoding.UTF8.GetBytes(textContent) : [];
             stream = null;
         }
 
-        public TestEpubContentLoader(byte[] byteContent)
+        public TestEpubContentLoader(byte[]? byteContent)
         {
-            this.byteContent = byteContent;
+            this.byteContent = byteContent ?? [];
             stream = null;
         }
 

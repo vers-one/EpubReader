@@ -201,7 +201,7 @@
                     "ContentFilePath": "Content/chapter1.html",
                     "Anchor": null
                   },
-                  "HtmlContentFile": {
+                  "ContentFile": {
                     "$ref": 3
                   }
                 }
@@ -219,7 +219,7 @@
                     "ContentFilePath": "Content/chapter2.html",
                     "Anchor": null
                   },
-                  "HtmlContentFile": {
+                  "ContentFile": {
                     "$ref": 4
                   }
                 },
@@ -231,7 +231,7 @@
                     "ContentFilePath": "Content/chapter3.html",
                     "Anchor": null
                   },
-                  "HtmlContentFile": {
+                  "ContentFile": {
                     "$ref": 5
                   }
                 }

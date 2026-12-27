@@ -1,0 +1,213 @@
+[
+  {
+    "Name": "EPUB 3 book with SVG content document in spine",
+    "Options": null,
+    "ContentFiles": [
+      {
+        "$id": 1,
+        "$type": "EpubLocalTextContentFile",
+        "$content": "epub://Content/content.xhtml",
+        "FilePath": "Content/content.xhtml",
+        "Key": "content.xhtml",
+        "ContentType": "XHTML_1_1",
+        "ContentMimeType": "application/xhtml+xml"
+      },
+      {
+        "$id": 2,
+        "$type": "EpubLocalTextContentFile",
+        "$content": "epub://Content/nav.xhtml",
+        "FilePath": "Content/nav.xhtml",
+        "Key": "nav.xhtml",
+        "ContentType": "XHTML_1_1",
+        "ContentMimeType": "application/xhtml+xml"
+      },
+      {
+        "$id": 3,
+        "$type": "EpubLocalByteContentFile",
+        "$content": "epub://Content/image.svg",
+        "FilePath": "Content/image.svg",
+        "Key": "image.svg",
+        "ContentType": "IMAGE_SVG",
+        "ContentMimeType": "image/svg+xml"
+      }
+    ],
+    "ExpectedResult": {
+      "$file": "test.epub",
+      "Title": "Minimal EPUB 3 book with SVG content document",
+      "Author": "",
+      "$cover": null,
+      "ReadingOrder": [
+        {
+          "$ref": 1
+        },
+        {
+          "$id": 4,
+          "$content": "epub://Content/image.svg",
+          "FilePath": "Content/image.svg",
+          "Key": "image.svg",
+          "ContentType": "IMAGE_SVG",
+          "ContentMimeType": "image/svg+xml"
+        }
+      ],
+      "Navigation": [
+        {
+          "Type": "LINK",
+          "Title": "XHTML content document",
+          "Link": {
+            "ContentFileUrl": "content.xhtml",
+            "ContentFilePath": "Content/content.xhtml",
+            "Anchor": null
+          },
+          "ContentFile": {
+            "$ref": 1
+          }
+        },
+        {
+          "Type": "LINK",
+          "Title": "SVG content document",
+          "Link": {
+            "ContentFileUrl": "image.svg",
+            "ContentFilePath": "Content/image.svg",
+            "Anchor": null
+          },
+          "ContentFile": {
+            "$id": 5,
+            "$content": "epub://Content/image.svg",
+            "FilePath": "Content/image.svg",
+            "Key": "image.svg",
+            "ContentType": "IMAGE_SVG",
+            "ContentMimeType": "image/svg+xml"
+          }
+        }
+      ],
+      "Schema": {
+        "Package": {
+          "UniqueIdentifier": "book-id",
+          "EpubVersion": "EPUB_3",
+          "Metadata": {
+            "Titles": [
+              {
+                "Title": "Minimal EPUB 3 book with SVG content document"
+              }
+            ],
+            "Identifiers": [
+              {
+                "Identifier": "urn:uuid:3fa1e8a6-1e19-4a6f-8f4b-6a4b6f8f8a6a",
+                "Id": "book-id"
+              }
+            ],
+            "Languages": [
+              {
+                "Language": "en"
+              }
+            ],
+            "MetaItems": [
+              {
+                "Content": "2026-12-20T00:00:00Z",
+                "Property": "dcterms:modified"
+              }
+            ]
+          },
+          "Manifest": {
+            "Items": [
+              {
+                "Id": "content",
+                "Href": "content.xhtml",
+                "MediaType": "application/xhtml+xml"
+              },
+              {
+                "Id": "image",
+                "Href": "image.svg",
+                "MediaType": "image/svg+xml"
+              },
+              {
+                "Id": "nav",
+                "Href": "nav.xhtml",
+                "MediaType": "application/xhtml+xml",
+                "Properties": [
+                  "NAV"
+                ]
+              }
+            ]
+          },
+          "Spine": {
+            "Items": [
+              {
+                "Id": null,
+                "IdRef": "content",
+                "IsLinear": true,
+                "Properties": null
+              },
+              {
+                "Id": null,
+                "IdRef": "image",
+                "IsLinear": true,
+                "Properties": null
+              }
+            ]
+          }
+        },
+        "Epub3NavDocument": {
+          "FilePath": "Content/nav.xhtml",
+          "Navs": [
+            {
+              "Type": "TOC",
+              "Ol": {
+                "Lis": [
+                  {
+                    "Anchor": {
+                      "Href": "content.xhtml",
+                      "Text": "XHTML content document"
+                    }
+                  },
+                  {
+                    "Anchor": {
+                      "Href": "image.svg",
+                      "Text": "SVG content document"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "ContentDirectoryPath": "Content"
+      },
+      "Content": {
+        "NavigationHtmlFile": {
+          "$ref": 2
+        },
+        "Html": {
+          "Local": [
+            {
+              "$ref": 1
+            },
+            {
+              "$ref": 2
+            }
+          ]
+        },
+        "Images": {
+          "Local": [
+            {
+              "$ref": 3
+            }
+          ]
+        },
+        "AllFiles": {
+          "Local": [
+            {
+              "$ref": 1
+            },
+            {
+              "$ref": 2
+            },
+            {
+              "$ref": 3
+            }
+          ]
+        }
+      }
+    }
+  }
+]

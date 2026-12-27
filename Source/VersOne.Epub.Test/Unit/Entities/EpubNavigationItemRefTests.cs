@@ -1,4 +1,5 @@
-﻿using VersOne.Epub.Test.Comparers;
+﻿#pragma warning disable CS0618
+using VersOne.Epub.Test.Comparers;
 using VersOne.Epub.Test.Unit.Mocks;
 using VersOne.Epub.Test.Unit.TestData;
 
@@ -34,7 +35,8 @@ namespace VersOne.Epub.Test.Unit.Entities
             Assert.Equal(TYPE, epubNavigationItemRef.Type);
             Assert.Equal(TITLE, epubNavigationItemRef.Title);
             EpubNavigationItemComparer.CompareNavigationItemLinks(Link, epubNavigationItemRef.Link);
-            EpubContentRefComparer.CompareEpubLocalContentFileRefs(testNavigationContentFileRef, epubNavigationItemRef.HtmlContentFileRef);
+            EpubContentRefComparer.CompareEpubLocalContentFileRefs(testNavigationContentFileRef, epubNavigationItemRef.ContentFileRef);
+            Assert.Same(epubNavigationItemRef.ContentFileRef, epubNavigationItemRef.HtmlContentFileRef);
             EpubNavigationItemRefComparer.CompareNavigationItemRefLists(NestedItems, epubNavigationItemRef.NestedItems);
         }
 
@@ -55,18 +57,18 @@ namespace VersOne.Epub.Test.Unit.Entities
             Assert.Equal(TYPE, epubNavigationItemRef.Type);
             Assert.Equal(TITLE, epubNavigationItemRef.Title);
             EpubNavigationItemComparer.CompareNavigationItemLinks(null, epubNavigationItemRef.Link);
-            EpubContentRefComparer.CompareEpubLocalContentFileRefs(testNavigationContentFileRef, epubNavigationItemRef.HtmlContentFileRef);
+            EpubContentRefComparer.CompareEpubLocalContentFileRefs(testNavigationContentFileRef, epubNavigationItemRef.ContentFileRef);
             EpubNavigationItemRefComparer.CompareNavigationItemRefLists(NestedItems, epubNavigationItemRef.NestedItems);
         }
 
-        [Fact(DisplayName = "Constructing a EpubNavigationItemRef instance with null htmlContentFileRef parameter should succeed")]
-        public void ConstructorWithNullHtmlContentFileRefParameterTest()
+        [Fact(DisplayName = "Constructing a EpubNavigationItemRef instance with null contentFileRef parameter should succeed")]
+        public void ConstructorWithNullContentFileRefParameterTest()
         {
             EpubNavigationItemRef epubNavigationItemRef = new(TYPE, TITLE, Link, null, NestedItems);
             Assert.Equal(TYPE, epubNavigationItemRef.Type);
             Assert.Equal(TITLE, epubNavigationItemRef.Title);
             EpubNavigationItemComparer.CompareNavigationItemLinks(Link, epubNavigationItemRef.Link);
-            EpubContentRefComparer.CompareEpubLocalContentFileRefs(null, epubNavigationItemRef.HtmlContentFileRef);
+            EpubContentRefComparer.CompareEpubLocalContentFileRefs(null, epubNavigationItemRef.ContentFileRef);
             EpubNavigationItemRefComparer.CompareNavigationItemRefLists(NestedItems, epubNavigationItemRef.NestedItems);
         }
 
@@ -79,7 +81,7 @@ namespace VersOne.Epub.Test.Unit.Entities
             Assert.Equal(TYPE, epubNavigationItemRef.Type);
             Assert.Equal(TITLE, epubNavigationItemRef.Title);
             EpubNavigationItemComparer.CompareNavigationItemLinks(Link, epubNavigationItemRef.Link);
-            EpubContentRefComparer.CompareEpubLocalContentFileRefs(testNavigationContentFileRef, epubNavigationItemRef.HtmlContentFileRef);
+            EpubContentRefComparer.CompareEpubLocalContentFileRefs(testNavigationContentFileRef, epubNavigationItemRef.ContentFileRef);
             EpubNavigationItemRefComparer.CompareNavigationItemRefLists([], epubNavigationItemRef.NestedItems);
         }
 

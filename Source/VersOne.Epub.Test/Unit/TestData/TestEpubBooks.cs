@@ -54,5 +54,22 @@ namespace VersOne.Epub.Test.Unit.TestData
                 content: TestEpubContent.CreateFullTestEpubContent(populateRemoteFilesContents)
             );
         }
+
+        public static EpubBook CreateMinimalTestEpubBookWithSvgContentDocument(string epubFilePath)
+        {
+            return new
+            (
+                filePath: epubFilePath,
+                title: String.Empty,
+                author: String.Empty,
+                authorList: [],
+                description: null,
+                coverImage: null,
+                readingOrder: TestEpubReadingOrder.CreateMinimalTestEpubReadingOrderWithSvgContentDocument(),
+                navigation: TestEpubNavigation.CreateMinimalTestEpubNavigationWithSvgContentDocument(),
+                schema: TestEpubSchemas.CreateMinimalTestEpubSchemaWithSvgContentDocument(),
+                content: TestEpubContent.CreateMinimalTestEpubContentWithSvgContentDocument()
+            );
+        }
     }
 }

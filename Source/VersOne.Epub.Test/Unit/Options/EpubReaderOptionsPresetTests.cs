@@ -96,7 +96,8 @@ namespace VersOne.Epub.Test.Unit.Options
                 {
                     AllowEpub2NavigationItemsWithEmptyTitles = false,
                     SkipRemoteNavigationItems = false,
-                    SkipNavigationItemsReferencingMissingContent = false
+                    SkipNavigationItemsReferencingMissingContent = false,
+                    SkipNavigationItemsReferencingNonContentDocuments = false
                 },
                 SmilReaderOptions = new()
                 {
@@ -117,7 +118,8 @@ namespace VersOne.Epub.Test.Unit.Options
                 {
                     IgnoreMissingManifestItems = false,
                     SkipSpineItemsReferencingRemoteContent = false,
-                    IgnoreMissingContentFiles = false
+                    IgnoreMissingContentFiles = false,
+                    IgnoreContentFileIsNotContentDocumentError = false
                 },
                 XmlReaderOptions = new()
                 {
@@ -216,7 +218,8 @@ namespace VersOne.Epub.Test.Unit.Options
                 {
                     AllowEpub2NavigationItemsWithEmptyTitles = false,
                     SkipRemoteNavigationItems = false,
-                    SkipNavigationItemsReferencingMissingContent = true
+                    SkipNavigationItemsReferencingMissingContent = true,
+                    SkipNavigationItemsReferencingNonContentDocuments = true
                 },
                 SmilReaderOptions = new()
                 {
@@ -237,7 +240,8 @@ namespace VersOne.Epub.Test.Unit.Options
                 {
                     IgnoreMissingManifestItems = false,
                     SkipSpineItemsReferencingRemoteContent = false,
-                    IgnoreMissingContentFiles = false
+                    IgnoreMissingContentFiles = false,
+                    IgnoreContentFileIsNotContentDocumentError = false
                 },
                 XmlReaderOptions = new()
                 {
@@ -336,7 +340,8 @@ namespace VersOne.Epub.Test.Unit.Options
                 {
                     AllowEpub2NavigationItemsWithEmptyTitles = true,
                     SkipRemoteNavigationItems = true,
-                    SkipNavigationItemsReferencingMissingContent = true
+                    SkipNavigationItemsReferencingMissingContent = true,
+                    SkipNavigationItemsReferencingNonContentDocuments = true
                 },
                 SmilReaderOptions = new()
                 {
@@ -357,7 +362,8 @@ namespace VersOne.Epub.Test.Unit.Options
                 {
                     IgnoreMissingManifestItems = true,
                     SkipSpineItemsReferencingRemoteContent = true,
-                    IgnoreMissingContentFiles = true
+                    IgnoreMissingContentFiles = true,
+                    IgnoreContentFileIsNotContentDocumentError = true
                 },
                 XmlReaderOptions = new()
                 {

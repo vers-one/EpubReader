@@ -58,14 +58,14 @@ namespace VersOne.Epub.Test.Unit.TestData
                     new EpubManifestItem
                     (
                         id: "item-image-1",
-                        href: IMAGE1_FILE_NAME,
-                        mediaType: IMAGE_CONTENT_MIME_TYPE
+                        href: IMAGE_JPEG1_FILE_NAME,
+                        mediaType: IMAGE_JPEG_CONTENT_MIME_TYPE
                     ),
                     new EpubManifestItem
                     (
                         id: "item-image-2",
-                        href: IMAGE2_FILE_NAME,
-                        mediaType: IMAGE_CONTENT_MIME_TYPE
+                        href: IMAGE_JPEG2_FILE_NAME,
+                        mediaType: IMAGE_JPEG_CONTENT_MIME_TYPE
                     ),
                     new EpubManifestItem
                     (
@@ -113,7 +113,7 @@ namespace VersOne.Epub.Test.Unit.TestData
                     (
                         id: "item-remote-image",
                         href: REMOTE_IMAGE_CONTENT_FILE_HREF,
-                        mediaType: IMAGE_CONTENT_MIME_TYPE
+                        mediaType: IMAGE_JPEG_CONTENT_MIME_TYPE
                     ),
                     new EpubManifestItem
                     (
@@ -153,7 +153,7 @@ namespace VersOne.Epub.Test.Unit.TestData
                     (
                         id: "item-cover",
                         href: COVER_FILE_NAME,
-                        mediaType: IMAGE_CONTENT_MIME_TYPE,
+                        mediaType: IMAGE_JPEG_CONTENT_MIME_TYPE,
                         properties:
                         [
                             EpubManifestProperty.COVER_IMAGE
@@ -164,6 +164,32 @@ namespace VersOne.Epub.Test.Unit.TestData
                         id: "ncx",
                         href: NCX_FILE_NAME,
                         mediaType: NCX_CONTENT_MIME_TYPE
+                    )
+                ]
+            );
+        }
+
+        public static EpubManifest CreateMinimalTestEpubManifestWithSvgContentDocument()
+        {
+            return new
+            (
+                items:
+                [
+                    new EpubManifestItem
+                    (
+                        id: "item-toc",
+                        href: NAV_FILE_NAME,
+                        mediaType: HTML_CONTENT_MIME_TYPE,
+                        properties:
+                        [
+                            EpubManifestProperty.NAV
+                        ]
+                    ),
+                    new EpubManifestItem
+                    (
+                        id: "item-svg",
+                        href: IMAGE_SVG_FILE_NAME,
+                        mediaType: IMAGE_SVG_CONTENT_MIME_TYPE
                     )
                 ]
             );

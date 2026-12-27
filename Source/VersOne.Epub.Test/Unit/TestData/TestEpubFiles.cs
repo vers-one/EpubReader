@@ -1,4 +1,5 @@
-﻿using VersOne.Epub.Test.Unit.Mocks;
+﻿using System.Text;
+using VersOne.Epub.Test.Unit.Mocks;
 using static VersOne.Epub.Test.Unit.TestData.TestEpubData;
 
 namespace VersOne.Epub.Test.Unit.TestData
@@ -55,8 +56,8 @@ namespace VersOne.Epub.Test.Unit.TestData
                 <item id="item-html-2" href="{CHAPTER2_FILE_NAME}" media-type="{HTML_CONTENT_MIME_TYPE}" />
                 <item id="item-css-1" href="{STYLES1_FILE_NAME}" media-type="{CSS_CONTENT_MIME_TYPE}" />
                 <item id="item-css-2" href="{STYLES2_FILE_NAME}" media-type="{CSS_CONTENT_MIME_TYPE}" />
-                <item id="item-image-1" href="{IMAGE1_FILE_NAME}" media-type="{IMAGE_CONTENT_MIME_TYPE}" />
-                <item id="item-image-2" href="{IMAGE2_FILE_NAME}" media-type="{IMAGE_CONTENT_MIME_TYPE}" />
+                <item id="item-image-1" href="{IMAGE_JPEG1_FILE_NAME}" media-type="{IMAGE_JPEG_CONTENT_MIME_TYPE}" />
+                <item id="item-image-2" href="{IMAGE_JPEG2_FILE_NAME}" media-type="{IMAGE_JPEG_CONTENT_MIME_TYPE}" />
                 <item id="item-font-1" href="{FONT1_FILE_NAME}" media-type="{FONT_CONTENT_MIME_TYPE}" />
                 <item id="item-font-2" href="{FONT2_FILE_NAME}" media-type="{FONT_CONTENT_MIME_TYPE}" />
                 <item id="item-audio-1" href="{AUDIO1_FILE_NAME}" media-type="{AUDIO_MPEG_CONTENT_MIME_TYPE}" />
@@ -64,13 +65,13 @@ namespace VersOne.Epub.Test.Unit.TestData
                 <item id="item-video" href="{VIDEO_FILE_NAME}" media-type="{VIDEO_MP4_CONTENT_MIME_TYPE}" />
                 <item id="item-remote-html" href="{REMOTE_HTML_CONTENT_FILE_HREF}" media-type="{HTML_CONTENT_MIME_TYPE}" />
                 <item id="item-remote-css" href="{REMOTE_CSS_CONTENT_FILE_HREF}" media-type="{CSS_CONTENT_MIME_TYPE}" />
-                <item id="item-remote-image" href="{REMOTE_IMAGE_CONTENT_FILE_HREF}" media-type="{IMAGE_CONTENT_MIME_TYPE}" />
+                <item id="item-remote-image" href="{REMOTE_IMAGE_CONTENT_FILE_HREF}" media-type="{IMAGE_JPEG_CONTENT_MIME_TYPE}" />
                 <item id="item-remote-font" href="{REMOTE_FONT_CONTENT_FILE_HREF}" media-type="{FONT_CONTENT_MIME_TYPE}" />
                 <item id="item-remote-xml" href="{REMOTE_XML_CONTENT_FILE_HREF}" media-type="{XML_CONTENT_MIME_TYPE}" />
                 <item id="item-remote-audio" href="{REMOTE_AUDIO_CONTENT_FILE_HREF}" media-type="{AUDIO_MPEG_CONTENT_MIME_TYPE}" />
                 <item id="item-remote-video" href="{REMOTE_VIDEO_CONTENT_FILE_HREF}" media-type="{VIDEO_MP4_CONTENT_MIME_TYPE}" />
                 <item id="item-toc" href="{NAV_FILE_NAME}" media-type="{HTML_CONTENT_MIME_TYPE}" properties="nav" />
-                <item id="item-cover" href="{COVER_FILE_NAME}" media-type="{IMAGE_CONTENT_MIME_TYPE}" properties="cover-image" />
+                <item id="item-cover" href="{COVER_FILE_NAME}" media-type="{IMAGE_JPEG_CONTENT_MIME_TYPE}" properties="cover-image" />
                 <item id="ncx" href="{NCX_FILE_NAME}" media-type="{NCX_CONTENT_MIME_TYPE}" />
               </manifest>
               <spine toc="ncx">
@@ -126,6 +127,40 @@ namespace VersOne.Epub.Test.Unit.TestData
             </html>
             """;
 
+        public const string OPF_FILE_WITH_SVG_CONTENT_DOCUMENT_CONTENT = $"""
+            <?xml version='1.0' encoding='UTF-8'?>
+            <package xmlns="http://www.idpf.org/2007/opf" version="3.0">
+              <metadata />
+              <manifest>
+                <item id="item-toc" href="{NAV_FILE_NAME}" media-type="{HTML_CONTENT_MIME_TYPE}" properties="nav" />
+                <item id="item-svg" href="{IMAGE_SVG_FILE_NAME}" media-type="{IMAGE_SVG_CONTENT_MIME_TYPE}" />
+              </manifest>
+              <spine>
+                <itemref idref="item-svg" />
+              </spine>
+            </package>
+            """;
+
+        public const string NAV_FILE_WITH_SVG_CONTENT_DOCUMENT_CONTENT = $"""
+            <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+              <body>
+                <nav epub:type="toc">
+                  <ol>
+                    <li>
+                      <a href="{IMAGE_SVG_FILE_NAME}">SVG content document</a>
+                    </li>
+                  </ol>
+                </nav>
+              </body>
+            </html>
+            """;
+
+        public const string IMAGE_SVG_TEXT_FILE_CONTENT = $"""
+            <svg xmlns="http://www.w3.org/2000/svg">
+              <text>SVG image title</text>
+            </svg>
+            """;
+
         public const string CHAPTER1_FILE_CONTENT = "<html><head><title>Chapter 1</title></head><body><h1>Chapter 1</h1></body></html>";
 
         public const string CHAPTER2_FILE_CONTENT = "<html><head><title>Chapter 2</title></head><body><h1>Chapter 2</h1></body></html>";
@@ -134,9 +169,11 @@ namespace VersOne.Epub.Test.Unit.TestData
 
         public const string STYLES2_FILE_CONTENT = ".text{color:#020202}";
 
-        public static readonly byte[] IMAGE1_FILE_CONTENT = [0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x01];
+        public static readonly byte[] IMAGE_JPEG1_FILE_CONTENT = [0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x01];
 
-        public static readonly byte[] IMAGE2_FILE_CONTENT = [0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x02];
+        public static readonly byte[] IMAGE_JPEG2_FILE_CONTENT = [0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x02];
+
+        public static readonly byte[] IMAGE_SVG_BYTE_FILE_CONTENT = Encoding.UTF8.GetBytes(IMAGE_SVG_TEXT_FILE_CONTENT);
 
         public static readonly byte[] COVER_FILE_CONTENT = [0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0xff];
 
@@ -179,6 +216,16 @@ namespace VersOne.Epub.Test.Unit.TestData
             return result;
         }
 
+        public static TestZipFile CreateMinimalTestEpubFileWithSvgContentDocument()
+        {
+            TestZipFile result = new();
+            result.AddEntry(CONTAINER_FILE_PATH, CONTAINER_FILE_CONTENT);
+            result.AddEntry(OPF_FILE_PATH, OPF_FILE_WITH_SVG_CONTENT_DOCUMENT_CONTENT);
+            result.AddEntry(NAV_FILE_PATH, NAV_FILE_WITH_SVG_CONTENT_DOCUMENT_CONTENT);
+            result.AddEntry(IMAGE_SVG_FILE_PATH, IMAGE_SVG_TEXT_FILE_CONTENT);
+            return result;
+        }
+
         public static TestZipFile CreateFullTestEpubFile()
         {
             TestZipFile result = new();
@@ -188,8 +235,8 @@ namespace VersOne.Epub.Test.Unit.TestData
             result.AddEntry(CHAPTER2_FILE_PATH, CHAPTER2_FILE_CONTENT);
             result.AddEntry(STYLES1_FILE_PATH, STYLES1_FILE_CONTENT);
             result.AddEntry(STYLES2_FILE_PATH, STYLES2_FILE_CONTENT);
-            result.AddEntry(IMAGE1_FILE_PATH, IMAGE1_FILE_CONTENT);
-            result.AddEntry(IMAGE2_FILE_PATH, IMAGE2_FILE_CONTENT);
+            result.AddEntry(IMAGE_JPEG1_FILE_PATH, IMAGE_JPEG1_FILE_CONTENT);
+            result.AddEntry(IMAGE_JPEG2_FILE_PATH, IMAGE_JPEG2_FILE_CONTENT);
             result.AddEntry(FONT1_FILE_PATH, FONT1_FILE_CONTENT);
             result.AddEntry(FONT2_FILE_PATH, FONT2_FILE_CONTENT);
             result.AddEntry(AUDIO1_FILE_PATH, AUDIO_FILE_CONTENT);

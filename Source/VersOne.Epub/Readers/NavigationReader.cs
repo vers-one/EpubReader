@@ -72,8 +72,8 @@ namespace VersOne.Epub.Internal
                         throw new Epub2NcxException($"Incorrect EPUB 2 NCX: content source \"{source}\" cannot be a remote resource.");
                     }
                     EpubNavigationItemLink link = new(source, epub2NcxBaseDirectoryPath);
-                    EpubLocalTextContentFileRef? htmlContentFileRef = GetLocalHtmlContentFileRef(epubContentRef, link.ContentFilePath);
-                    if (htmlContentFileRef == null)
+                    epubContentRef.AllFiles.TryGetLocalFileRefByFilePath(link.ContentFilePath, out EpubLocalContentFileRef? localContentFileRef);
+                    if (localContentFileRef == null)
                     {
                         if (navigationReaderOptions.SkipNavigationItemsReferencingMissingContent)
                         {
@@ -81,9 +81,18 @@ namespace VersOne.Epub.Internal
                         }
                         throw new Epub2NcxException($"Incorrect EPUB 2 NCX: content source \"{source}\" not found in EPUB manifest.");
                     }
+                    if (!EpubContentTypeUtils.IsContentDocumentType(localContentFileRef.ContentType))
+                    {
+                        if (navigationReaderOptions.SkipNavigationItemsReferencingNonContentDocuments)
+                        {
+                            continue;
+                        }
+                        throw new Epub2NcxException($"Incorrect EPUB 2 NCX: content source \"{source}\" is not an EPUB content document.");
+                    }
+                    EpubLocalTextContentFileRef contentFileRef = ConvertToTextContentFileRef(localContentFileRef);
                     List<EpubNavigationItemRef> nestedItems = GetNavigationItems(epubSchema, epubContentRef, navigationPoint.ChildNavigationPoints,
                         epub2NcxBaseDirectoryPath, navigationReaderOptions);
-                    result.Add(new EpubNavigationItemRef(type, title, link, htmlContentFileRef, nestedItems));
+                    result.Add(new EpubNavigationItemRef(type, title, link, contentFileRef, nestedItems));
                 }
             }
             return result;
@@ -130,7 +139,7 @@ namespace VersOne.Epub.Internal
                         EpubNavigationItemType type;
                         string title = GetFirstNonEmptyHeader(navAnchor.Text, navAnchor.Title, navAnchor.Alt);
                         EpubNavigationItemLink? link = null;
-                        EpubLocalTextContentFileRef? htmlContentFileRef = null;
+                        EpubLocalTextContentFileRef? contentFileRef = null;
                         List<EpubNavigationItemRef> nestedItems =
                             GetNavigationItems(epubSchema, epubContentRef, epub3NavLi.ChildOl, epub3NavigationBaseDirectoryPath, navigationReaderOptions);
                         if (navAnchor.Href != null)
@@ -146,8 +155,8 @@ namespace VersOne.Epub.Internal
                             }
                             type = EpubNavigationItemType.LINK;
                             link = new(href, epub3NavigationBaseDirectoryPath);
-                            htmlContentFileRef = GetLocalHtmlContentFileRef(epubContentRef, link.ContentFilePath);
-                            if (htmlContentFileRef == null)
+                            epubContentRef.AllFiles.TryGetLocalFileRefByFilePath(link.ContentFilePath, out EpubLocalContentFileRef? localContentFileRef);
+                            if (localContentFileRef == null)
                             {
                                 if (navigationReaderOptions.SkipNavigationItemsReferencingMissingContent)
                                 {
@@ -155,12 +164,21 @@ namespace VersOne.Epub.Internal
                                 }
                                 throw new Epub3NavException($"Incorrect EPUB 3 navigation document: target for anchor href \"{href}\" not found in EPUB manifest.");
                             }
+                            if (!EpubContentTypeUtils.IsContentDocumentType(localContentFileRef.ContentType))
+                            {
+                                if (navigationReaderOptions.SkipNavigationItemsReferencingNonContentDocuments)
+                                {
+                                    continue;
+                                }
+                                throw new Epub3NavException($"Incorrect EPUB 3 navigation document: target for anchor href \"{href}\" is not an EPUB content document.");
+                            }
+                            contentFileRef = ConvertToTextContentFileRef(localContentFileRef);
                         }
                         else
                         {
                             type = EpubNavigationItemType.HEADER;
                         }
-                        result.Add(new EpubNavigationItemRef(type, title, link, htmlContentFileRef, nestedItems));
+                        result.Add(new EpubNavigationItemRef(type, title, link, contentFileRef, nestedItems));
                     }
                     else if (epub3NavLi.Span != null)
                     {
@@ -176,14 +194,13 @@ namespace VersOne.Epub.Internal
             return result;
         }
 
-        private static EpubLocalTextContentFileRef? GetLocalHtmlContentFileRef(EpubContentRef epubContentRef, string localContentFilePath)
+        private static EpubLocalTextContentFileRef ConvertToTextContentFileRef(EpubLocalContentFileRef contentFileRef)
         {
-            if (!epubContentRef.Html.TryGetLocalFileRefByFilePath(localContentFilePath, out EpubLocalTextContentFileRef? htmlContentFileRef) ||
-                htmlContentFileRef == null)
+            return contentFileRef switch
             {
-                return null;
-            }
-            return htmlContentFileRef;
+                EpubLocalTextContentFileRef textContentFileRef => textContentFileRef,
+                _ => ((EpubLocalByteContentFileRef)contentFileRef).AsEpubLocalTextContentFileRef()
+            };
         }
 
         private static string GetFirstNonEmptyHeader(params string?[] options)

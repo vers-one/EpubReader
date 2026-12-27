@@ -21,7 +21,7 @@ namespace VersOne.Epub.Internal
                     }
                     throw new EpubPackageException($"Incorrect EPUB spine: item with IdRef = \"{spineItemRef.IdRef}\" is missing in the manifest.");
                 }
-                if (epubContentRef.Html.ContainsRemoteFileRefWithUrl(manifestItem.Href))
+                if (epubContentRef.AllFiles.ContainsRemoteFileRefWithUrl(manifestItem.Href))
                 {
                     if (spineReaderOptions.SkipSpineItemsReferencingRemoteContent)
                     {
@@ -29,16 +29,27 @@ namespace VersOne.Epub.Internal
                     }
                     throw new EpubPackageException($"Incorrect EPUB manifest: EPUB spine item \"{manifestItem.Href}\" cannot be a remote resource.");
                 }
-                if (!epubContentRef.Html.TryGetLocalFileRefByKey(manifestItem.Href, out EpubLocalTextContentFileRef? htmlContentFileRef)
-                    || htmlContentFileRef == null)
+                if (!epubContentRef.AllFiles.ContainsLocalFileRefWithKey(manifestItem.Href))
                 {
                     if (spineReaderOptions.IgnoreMissingContentFiles)
                     {
                         continue;
                     }
-                    throw new EpubPackageException($"Incorrect EPUB manifest: HTML content file with href = \"{manifestItem.Href}\" is missing in the book.");
+                    throw new EpubPackageException($"Incorrect EPUB manifest: content file with href = \"{manifestItem.Href}\" is missing in the book.");
                 }
-                result.Add(htmlContentFileRef);
+                EpubLocalContentFileRef localContentFileRef = epubContentRef.AllFiles.GetLocalFileRefByKey(manifestItem.Href);
+                if (!EpubContentTypeUtils.IsContentDocumentType(localContentFileRef.ContentType))
+                {
+                    if (spineReaderOptions.IgnoreContentFileIsNotContentDocumentError)
+                    {
+                        continue;
+                    }
+                    throw new EpubPackageException($"Incorrect EPUB manifest: content file with href = \"{manifestItem.Href}\" is not an EPUB content document.");
+                }
+                EpubLocalTextContentFileRef contentDocumentFileRef = localContentFileRef is EpubLocalTextContentFileRef textContentFileRef
+                    ? textContentFileRef
+                    : ((EpubLocalByteContentFileRef)localContentFileRef).AsEpubLocalTextContentFileRef();
+                result.Add(contentDocumentFileRef);
             }
             return result;
         }

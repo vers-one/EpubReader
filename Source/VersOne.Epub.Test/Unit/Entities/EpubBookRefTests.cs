@@ -278,6 +278,10 @@ namespace VersOne.Epub.Test.Unit.Entities
             [
                 htmlFileRef
             ];
+            List<EpubLocalContentFileRef> allFilesLocal =
+            [
+                htmlFileRef
+            ];
             return CreateEpubBookRef
             (
                 epubFile: new TestZipFile(),
@@ -306,7 +310,8 @@ namespace VersOne.Epub.Test.Unit.Entities
                 ),
                 content: new EpubContentRef
                 (
-                    html: new EpubContentCollectionRef<EpubLocalTextContentFileRef, EpubRemoteTextContentFileRef>(htmlLocal.AsReadOnly())
+                    html: new EpubContentCollectionRef<EpubLocalTextContentFileRef, EpubRemoteTextContentFileRef>(htmlLocal.AsReadOnly()),
+                    allFiles: new EpubContentCollectionRef<EpubLocalContentFileRef, EpubRemoteContentFileRef>(allFilesLocal.AsReadOnly())
                 )
             );
         }
@@ -318,6 +323,11 @@ namespace VersOne.Epub.Test.Unit.Entities
             List<EpubLocalTextContentFileRef> htmlLocal =
             [
                 htmlFileRef
+            ];
+            List<EpubLocalContentFileRef> allFilesLocal =
+            [
+                htmlFileRef,
+                navigationFileRef
             ];
             return CreateEpubBookRef
             (
@@ -351,7 +361,8 @@ namespace VersOne.Epub.Test.Unit.Entities
                 content: new EpubContentRef
                 (
                     navigationHtmlFile: navigationFileRef,
-                    html: new EpubContentCollectionRef<EpubLocalTextContentFileRef, EpubRemoteTextContentFileRef>(htmlLocal.AsReadOnly())
+                    html: new EpubContentCollectionRef<EpubLocalTextContentFileRef, EpubRemoteTextContentFileRef>(htmlLocal.AsReadOnly()),
+                    allFiles: new EpubContentCollectionRef<EpubLocalContentFileRef, EpubRemoteContentFileRef>(allFilesLocal.AsReadOnly())
                 )
             );
         }
@@ -400,7 +411,7 @@ namespace VersOne.Epub.Test.Unit.Entities
                 type: EpubNavigationItemType.LINK,
                 title: title,
                 link: new EpubNavigationItemLink(htmlFileUrl, CONTENT_DIRECTORY_PATH),
-                htmlContentFileRef: htmlFileRef,
+                contentFileRef: htmlFileRef,
                 nestedItems: null
             );
         }

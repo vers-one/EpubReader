@@ -1,4 +1,5 @@
-﻿using VersOne.Epub.Test.Comparers;
+﻿#pragma warning disable CS0618
+using VersOne.Epub.Test.Comparers;
 using VersOne.Epub.Test.Unit.TestData;
 
 namespace VersOne.Epub.Test.Unit.Entities
@@ -22,7 +23,7 @@ namespace VersOne.Epub.Test.Unit.Entities
                     type: EpubNavigationItemType.HEADER,
                     title: "Nested item",
                     link: null,
-                    htmlContentFile: null,
+                    contentFile: null,
                     nestedItems: null
                 )
             ];
@@ -34,7 +35,8 @@ namespace VersOne.Epub.Test.Unit.Entities
             Assert.Equal(TYPE, epubNavigationItem.Type);
             Assert.Equal(TITLE, epubNavigationItem.Title);
             EpubNavigationItemComparer.CompareNavigationItemLinks(Link, epubNavigationItem.Link);
-            EpubContentComparer.CompareEpubLocalTextContentFiles(TestEpubContent.Chapter1File, epubNavigationItem.HtmlContentFile);
+            EpubContentComparer.CompareEpubLocalTextContentFiles(TestEpubContent.Chapter1File, epubNavigationItem.ContentFile);
+            Assert.Same(epubNavigationItem.ContentFile, epubNavigationItem.HtmlContentFile);
             EpubNavigationItemComparer.CompareNavigationItemLists(NestedItems, epubNavigationItem.NestedItems);
         }
 
@@ -51,18 +53,18 @@ namespace VersOne.Epub.Test.Unit.Entities
             Assert.Equal(TYPE, epubNavigationItem.Type);
             Assert.Equal(TITLE, epubNavigationItem.Title);
             EpubNavigationItemComparer.CompareNavigationItemLinks(null, epubNavigationItem.Link);
-            EpubContentComparer.CompareEpubLocalTextContentFiles(TestEpubContent.Chapter1File, epubNavigationItem.HtmlContentFile);
+            EpubContentComparer.CompareEpubLocalTextContentFiles(TestEpubContent.Chapter1File, epubNavigationItem.ContentFile);
             EpubNavigationItemComparer.CompareNavigationItemLists(NestedItems, epubNavigationItem.NestedItems);
         }
 
-        [Fact(DisplayName = "Constructing a EpubNavigationItem instance with null htmlContentFile parameter should succeed")]
-        public void ConstructorWithNullHtmlContentFileParameterTest()
+        [Fact(DisplayName = "Constructing a EpubNavigationItem instance with null contentFile parameter should succeed")]
+        public void ConstructorWithNullContentFileParameterTest()
         {
             EpubNavigationItem epubNavigationItem = new(TYPE, TITLE, Link, null, NestedItems);
             Assert.Equal(TYPE, epubNavigationItem.Type);
             Assert.Equal(TITLE, epubNavigationItem.Title);
             EpubNavigationItemComparer.CompareNavigationItemLinks(Link, epubNavigationItem.Link);
-            EpubContentComparer.CompareEpubLocalTextContentFiles(null, epubNavigationItem.HtmlContentFile);
+            EpubContentComparer.CompareEpubLocalTextContentFiles(null, epubNavigationItem.ContentFile);
             EpubNavigationItemComparer.CompareNavigationItemLists(NestedItems, epubNavigationItem.NestedItems);
         }
 
@@ -73,7 +75,7 @@ namespace VersOne.Epub.Test.Unit.Entities
             Assert.Equal(TYPE, epubNavigationItem.Type);
             Assert.Equal(TITLE, epubNavigationItem.Title);
             EpubNavigationItemComparer.CompareNavigationItemLinks(Link, epubNavigationItem.Link);
-            EpubContentComparer.CompareEpubLocalTextContentFiles(TestEpubContent.Chapter1File, epubNavigationItem.HtmlContentFile);
+            EpubContentComparer.CompareEpubLocalTextContentFiles(TestEpubContent.Chapter1File, epubNavigationItem.ContentFile);
             EpubNavigationItemComparer.CompareNavigationItemLists([], epubNavigationItem.NestedItems);
         }
 
@@ -85,7 +87,7 @@ namespace VersOne.Epub.Test.Unit.Entities
                 type: TYPE,
                 title: TITLE,
                 link: null,
-                htmlContentFile: null,
+                contentFile: null,
                 nestedItems: NestedItems
             );
             Assert.Equal("Type: HEADER, Title: Chapter 1, NestedItems.Count: 1", epubNavigationItem.ToString());

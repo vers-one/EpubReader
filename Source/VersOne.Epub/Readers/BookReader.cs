@@ -44,12 +44,26 @@ namespace VersOne.Epub.Internal
             return epubBookRef != null ? await ReadBookAsync(epubBookRef).ConfigureAwait(false) : null;
         }
 
-        private static List<EpubLocalTextContentFile> ReadReadingOrder(EpubContent epubContent, List<EpubLocalTextContentFileRef> htmlContentFileRefs)
+        private static async Task<List<EpubLocalTextContentFile>> ReadReadingOrderAsync(
+            EpubContent epubContent, List<EpubLocalTextContentFileRef> contentDocumentFileRefs)
         {
-            return htmlContentFileRefs.Select(htmlContentFileRef => epubContent.Html.GetLocalFileByKey(htmlContentFileRef.Key)).ToList();
+            List<EpubLocalTextContentFile> result = new();
+            foreach (EpubLocalTextContentFileRef contentDocumentFileRef in contentDocumentFileRefs)
+            {
+                EpubLocalContentFile localContentFile = epubContent.AllFiles.GetLocalFileByKey(contentDocumentFileRef.Key);
+                if (localContentFile is EpubLocalTextContentFile textContentFile)
+                {
+                    result.Add(textContentFile);
+                }
+                else
+                {
+                    result.Add(await ReadLocalTextContentFile(contentDocumentFileRef).ConfigureAwait(false));
+                }
+            }
+            return result;
         }
 
-        private static List<EpubNavigationItem> ReadNavigation(EpubContent epubContent, List<EpubNavigationItemRef> navigationItemRefs)
+        private static async Task<List<EpubNavigationItem>> ReadNavigationAsync(EpubContent epubContent, List<EpubNavigationItemRef> navigationItemRefs)
         {
             List<EpubNavigationItem> result = new();
             foreach (EpubNavigationItemRef navigationItemRef in navigationItemRefs)
@@ -57,14 +71,21 @@ namespace VersOne.Epub.Internal
                 EpubNavigationItemType type = navigationItemRef.Type;
                 string title = navigationItemRef.Title;
                 EpubNavigationItemLink? link = navigationItemRef.Link;
-                EpubLocalTextContentFile? htmlContentFile = null;
-
-                if (navigationItemRef.HtmlContentFileRef != null)
+                EpubLocalTextContentFile? contentFile = null;
+                if (navigationItemRef.ContentFileRef != null)
                 {
-                    htmlContentFile = epubContent.Html.GetLocalFileByKey(navigationItemRef.HtmlContentFileRef.Key);
+                    EpubLocalContentFile localContentFile = epubContent.AllFiles.GetLocalFileByKey(navigationItemRef.ContentFileRef.Key);
+                    if (localContentFile is EpubLocalTextContentFile textContentFile)
+                    {
+                        contentFile = textContentFile;
+                    }
+                    else
+                    {
+                        contentFile = await ReadLocalTextContentFile(navigationItemRef.ContentFileRef).ConfigureAwait(false);
+                    }
                 }
-                List<EpubNavigationItem> nestedItems = ReadNavigation(epubContent, navigationItemRef.NestedItems);
-                result.Add(new EpubNavigationItem(type, title, link, htmlContentFile, nestedItems));
+                List<EpubNavigationItem> nestedItems = await ReadNavigationAsync(epubContent, navigationItemRef.NestedItems).ConfigureAwait(false);
+                result.Add(new EpubNavigationItem(type, title, link, contentFile, nestedItems));
             }
             return result;
         }
@@ -101,10 +122,11 @@ namespace VersOne.Epub.Internal
                 EpubContent content = await ReadContent(epubBookRef.Content).ConfigureAwait(false);
                 byte[]? coverImage = await epubBookRef.ReadCoverAsync().ConfigureAwait(false);
                 string? description = epubBookRef.Description;
-                List<EpubLocalTextContentFileRef> htmlContentFileRefs = await epubBookRef.GetReadingOrderAsync().ConfigureAwait(false);
-                List<EpubLocalTextContentFile> readingOrder = ReadReadingOrder(content, htmlContentFileRefs);
+                List<EpubLocalTextContentFileRef> contentDocumentFileRefs = await epubBookRef.GetReadingOrderAsync().ConfigureAwait(false);
+                List<EpubLocalTextContentFile> readingOrder = await ReadReadingOrderAsync(content, contentDocumentFileRefs).ConfigureAwait(false);
                 List<EpubNavigationItemRef>? navigationItemRefs = await epubBookRef.GetNavigationAsync().ConfigureAwait(false);
-                List<EpubNavigationItem>? navigation = navigationItemRefs != null ? ReadNavigation(content, navigationItemRefs) : null;
+                List<EpubNavigationItem>? navigation = navigationItemRefs != null ?
+                    await ReadNavigationAsync(content, navigationItemRefs).ConfigureAwait(false) : null;
                 return new(filePath, title, author, authorList, description, coverImage, readingOrder, navigation, schema, content);
             }
         }

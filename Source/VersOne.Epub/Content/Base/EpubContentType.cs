@@ -1,4 +1,6 @@
-﻿namespace VersOne.Epub
+﻿using System.Diagnostics.CodeAnalysis;
+
+namespace VersOne.Epub
 {
     /// <summary>
     /// The type of the content in a EPUB content file.
@@ -124,5 +126,15 @@
         /// A file with a MIME type which is not present in this enumeration.
         /// </summary>
         OTHER
+    }
+
+    [SuppressMessage("StyleCop.CSharp.DocumentationRules", "SA1649:File name should match first type name",
+        Justification = "Enum and utility class need to be close to each other to avoid issues when the enum was changed without changing the utility class. The file needs to be named after enum.")]
+    internal static class EpubContentTypeUtils
+    {
+        public static bool IsContentDocumentType(EpubContentType contentType)
+        {
+            return contentType == EpubContentType.XHTML_1_1 || contentType == EpubContentType.IMAGE_SVG;
+        }
     }
 }

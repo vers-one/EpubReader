@@ -14,15 +14,15 @@ namespace VersOne.Epub.Test.Unit.Mocks
             memoryStream = null;
         }
 
-        public TestZipFileEntry(string textContent)
+        public TestZipFileEntry(string? textContent = null)
         {
-            byteContent = Encoding.UTF8.GetBytes(textContent);
+            byteContent = textContent != null ? Encoding.UTF8.GetBytes(textContent) : [];
             memoryStream = null;
         }
 
-        public TestZipFileEntry(byte[] byteContent)
+        public TestZipFileEntry(byte[]? byteContent = null)
         {
-            this.byteContent = byteContent;
+            this.byteContent = byteContent ?? [];
             memoryStream = null;
         }
 

@@ -46,5 +46,17 @@ namespace VersOne.Epub.Test.Unit.TestData
                 contentDirectoryPath: CONTENT_DIRECTORY_PATH
             );
         }
+
+        public static EpubSchema CreateMinimalTestEpubSchemaWithSvgContentDocument()
+        {
+            return new
+            (
+                package: TestEpubPackages.CreateMinimalTestEpubPackageWithSvgContentDocument(),
+                epub2Ncx: null,
+                epub3NavDocument: TestEpub3NavDocuments.CreateMinimalTestEpub3NavDocumentWithSvgContentDocument(),
+                mediaOverlays: null,
+                contentDirectoryPath: CONTENT_DIRECTORY_PATH
+            );
+        }
     }
 }
