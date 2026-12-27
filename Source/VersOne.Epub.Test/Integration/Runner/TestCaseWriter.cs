@@ -28,6 +28,7 @@ namespace VersOne.Epub.Test.Integration.Runner
                 { @"Bugfixes\55", GenerateIssue55TestCases },
                 { @"Bugfixes\57", GenerateIssue57TestCases },
                 { @"Features\RemoteContent", GenerateRemoteContentTestCases },
+                { @"Features\SvgContentDocuments", GenerateSvgContentDocumentsTestCases },
                 { @"Malformed\InvalidManifestItems\EPUB2", GenerateInvalidManifestItemsEpub2TestCases },
                 { @"Malformed\InvalidManifestItems\EPUB3", GenerateInvalidManifestItemsEpub3TestCases },
                 { @"Malformed\MissingContentForNavigationPoint", GenerateMissingContentForNavigationPointTestCases },
@@ -131,6 +132,18 @@ namespace VersOne.Epub.Test.Integration.Runner
                     name: "EPUB 3 book with remote content files - with options",
                     options: optionsWithDownloadingRemoteContentEnabled,
                     expectedResult: EpubReader.ReadBook(testEpubFilePath, optionsWithDownloadingRemoteContentEnabled)
+                )
+            ];
+        }
+
+        private List<TestCase> GenerateSvgContentDocumentsTestCases(string testEpubFilePath)
+        {
+            return
+            [
+                new TestCase
+                (
+                    name: "EPUB 3 book with SVG content document in spine",
+                    expectedResult: EpubReader.ReadBook(testEpubFilePath)
                 )
             ];
         }

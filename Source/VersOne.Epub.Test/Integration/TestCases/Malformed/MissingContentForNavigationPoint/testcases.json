@@ -52,7 +52,7 @@
             "ContentFilePath": "Content/chapter1.html",
             "Anchor": null
           },
-          "HtmlContentFile": {
+          "ContentFile": {
             "$ref": 1
           }
         }

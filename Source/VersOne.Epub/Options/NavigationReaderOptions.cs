@@ -17,11 +17,13 @@ namespace VersOne.Epub.Options
             {
                 case EpubReaderOptionsPreset.RELAXED:
                     SkipNavigationItemsReferencingMissingContent = true;
+                    SkipNavigationItemsReferencingNonContentDocuments = true;
                     break;
                 case EpubReaderOptionsPreset.IGNORE_ALL_ERRORS:
                     AllowEpub2NavigationItemsWithEmptyTitles = true;
                     SkipRemoteNavigationItems = true;
                     SkipNavigationItemsReferencingMissingContent = true;
+                    SkipNavigationItemsReferencingNonContentDocuments = true;
                     break;
             }
         }
@@ -81,5 +83,24 @@ namespace VersOne.Epub.Options
         /// </para>
         /// </summary>
         public bool SkipNavigationItemsReferencingMissingContent { get; set; }
+
+        /// <summary>
+        /// <para>
+        /// Gets or sets a value indicating whether the EPUB navigation reader should skip navigation items referencing local content
+        /// files which exist in the EPUB manifest but are not valid EPUB content documents.
+        /// </para>
+        /// <para>
+        /// If it's set to <c>false</c> and a navigation item is pointing to a URL inside the EPUB book which is present in the EPUB manifest,
+        /// but references a content file that is not a valid EPUB content document (i.e. neither an XHTML nor an SVG content document),
+        /// then the "Incorrect EPUB 2 NCX: content source ... is not an EPUB content document." exception (for EPUB 2 NCX documents) or
+        /// the "Incorrect EPUB 3 navigation document: target for anchor href ... is not an EPUB content document." exception (for EPUB 3 navigation documents)
+        /// will be thrown.
+        /// This exception can be suppressed by setting this property to <c>true</c>, in which case those navigation items will be skipped.
+        /// </para>
+        /// <para>
+        /// Default value is <c>false</c>.
+        /// </para>
+        /// </summary>
+        public bool SkipNavigationItemsReferencingNonContentDocuments { get; set; }
     }
 }

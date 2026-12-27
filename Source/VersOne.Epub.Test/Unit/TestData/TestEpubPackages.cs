@@ -92,5 +92,29 @@ namespace VersOne.Epub.Test.Unit.TestData
                 guide: null
             );
         }
+
+        public static EpubPackage CreateMinimalTestEpubPackageWithSvgContentDocument()
+        {
+            return new
+            (
+                uniqueIdentifier: null,
+                epubVersion: EpubVersion.EPUB_3,
+                metadata: new EpubMetadata(),
+                manifest: TestEpubManifests.CreateMinimalTestEpubManifestWithSvgContentDocument(),
+                spine: new EpubSpine
+                (
+                    items:
+                    [
+                        new EpubSpineItemRef
+                        (
+                            id: null,
+                            idRef: "item-svg",
+                            isLinear: true
+                        )
+                    ]
+                ),
+                guide: null
+            );
+        }
     }
 }

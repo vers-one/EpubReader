@@ -50,8 +50,8 @@ namespace VersOne.Epub.Test.Unit.TestData
             ];
             List<EpubLocalByteContentFile> imagesLocal =
             [
-                Image1File,
-                Image2File,
+                ImageJpeg1File,
+                ImageJpeg2File,
                 CoverFile
             ];
             List<EpubRemoteByteContentFile> imagesRemote =
@@ -83,8 +83,8 @@ namespace VersOne.Epub.Test.Unit.TestData
                 FullNavFile,
                 Styles1File,
                 Styles2File,
-                Image1File,
-                Image2File,
+                ImageJpeg1File,
+                ImageJpeg2File,
                 CoverFile,
                 Font1File,
                 Font2File,
@@ -113,6 +113,34 @@ namespace VersOne.Epub.Test.Unit.TestData
                 fonts: new EpubContentCollection<EpubLocalByteContentFile, EpubRemoteByteContentFile>(fontsLocal.AsReadOnly(), fontsRemote.AsReadOnly()),
                 audio: new EpubContentCollection<EpubLocalByteContentFile, EpubRemoteByteContentFile>(audioLocal.AsReadOnly(), audioRemote.AsReadOnly()),
                 allFiles: new EpubContentCollection<EpubLocalContentFile, EpubRemoteContentFile>(allFilesLocal.AsReadOnly(), allFilesRemote.AsReadOnly())
+            );
+        }
+
+        public static EpubContent CreateMinimalTestEpubContentWithSvgContentDocument()
+        {
+            List<EpubLocalTextContentFile> htmlLocal =
+            [
+                MinimalNavFileWithSvgContentDocument
+            ];
+            List<EpubLocalByteContentFile> imagesLocal =
+            [
+                ImageSvgByteFile
+            ];
+            List<EpubLocalContentFile> allFilesLocal =
+            [
+                MinimalNavFileWithSvgContentDocument,
+                ImageSvgByteFile
+            ];
+            return new EpubContent
+            (
+                cover: null,
+                navigationHtmlFile: MinimalNavFileWithSvgContentDocument,
+                html: new EpubContentCollection<EpubLocalTextContentFile, EpubRemoteTextContentFile>(htmlLocal.AsReadOnly()),
+                css: new EpubContentCollection<EpubLocalTextContentFile, EpubRemoteTextContentFile>(),
+                images: new EpubContentCollection<EpubLocalByteContentFile, EpubRemoteByteContentFile>(imagesLocal.AsReadOnly()),
+                fonts: new EpubContentCollection<EpubLocalByteContentFile, EpubRemoteByteContentFile>(),
+                audio: new EpubContentCollection<EpubLocalByteContentFile, EpubRemoteByteContentFile>(),
+                allFiles: new EpubContentCollection<EpubLocalContentFile, EpubRemoteContentFile>(allFilesLocal.AsReadOnly())
             );
         }
 
@@ -156,24 +184,44 @@ namespace VersOne.Epub.Test.Unit.TestData
                 content: TestEpubFiles.STYLES2_FILE_CONTENT
             );
 
-        public static EpubLocalByteContentFile Image1File =>
+        public static EpubLocalByteContentFile ImageJpeg1File =>
             new
             (
-                key: IMAGE1_FILE_NAME,
-                contentType: IMAGE_CONTENT_TYPE,
-                contentMimeType: IMAGE_CONTENT_MIME_TYPE,
-                filePath: IMAGE1_FILE_PATH,
-                content: TestEpubFiles.IMAGE1_FILE_CONTENT
+                key: IMAGE_JPEG1_FILE_NAME,
+                contentType: IMAGE_JPEG_CONTENT_TYPE,
+                contentMimeType: IMAGE_JPEG_CONTENT_MIME_TYPE,
+                filePath: IMAGE_JPEG1_FILE_PATH,
+                content: TestEpubFiles.IMAGE_JPEG1_FILE_CONTENT
             );
 
-        public static EpubLocalByteContentFile Image2File =>
+        public static EpubLocalByteContentFile ImageJpeg2File =>
             new
             (
-                key: IMAGE2_FILE_NAME,
-                contentType: IMAGE_CONTENT_TYPE,
-                contentMimeType: IMAGE_CONTENT_MIME_TYPE,
-                filePath: IMAGE2_FILE_PATH,
-                content: TestEpubFiles.IMAGE2_FILE_CONTENT
+                key: IMAGE_JPEG2_FILE_NAME,
+                contentType: IMAGE_JPEG_CONTENT_TYPE,
+                contentMimeType: IMAGE_JPEG_CONTENT_MIME_TYPE,
+                filePath: IMAGE_JPEG2_FILE_PATH,
+                content: TestEpubFiles.IMAGE_JPEG2_FILE_CONTENT
+            );
+
+        public static EpubLocalTextContentFile ImageSvgTextFile =>
+            new
+            (
+                key: IMAGE_SVG_FILE_NAME,
+                contentType: IMAGE_SVG_CONTENT_TYPE,
+                contentMimeType: IMAGE_SVG_CONTENT_MIME_TYPE,
+                filePath: IMAGE_SVG_FILE_PATH,
+                content: TestEpubFiles.IMAGE_SVG_TEXT_FILE_CONTENT
+            );
+
+        public static EpubLocalByteContentFile ImageSvgByteFile =>
+            new
+            (
+                key: IMAGE_SVG_FILE_NAME,
+                contentType: IMAGE_SVG_CONTENT_TYPE,
+                contentMimeType: IMAGE_SVG_CONTENT_MIME_TYPE,
+                filePath: IMAGE_SVG_FILE_PATH,
+                content: TestEpubFiles.IMAGE_SVG_BYTE_FILE_CONTENT
             );
 
         public static EpubLocalByteContentFile Font1File =>
@@ -266,8 +314,8 @@ namespace VersOne.Epub.Test.Unit.TestData
             new
             (
                 key: REMOTE_IMAGE_CONTENT_FILE_HREF,
-                contentType: IMAGE_CONTENT_TYPE,
-                contentMimeType: IMAGE_CONTENT_MIME_TYPE,
+                contentType: IMAGE_JPEG_CONTENT_TYPE,
+                contentMimeType: IMAGE_JPEG_CONTENT_MIME_TYPE,
                 content: TestEpubFiles.REMOTE_IMAGE_FILE_CONTENT
             );
 
@@ -275,8 +323,8 @@ namespace VersOne.Epub.Test.Unit.TestData
             new
             (
                 key: REMOTE_IMAGE_CONTENT_FILE_HREF,
-                contentType: IMAGE_CONTENT_TYPE,
-                contentMimeType: IMAGE_CONTENT_MIME_TYPE,
+                contentType: IMAGE_JPEG_CONTENT_TYPE,
+                contentMimeType: IMAGE_JPEG_CONTENT_MIME_TYPE,
                 content: null
             );
 
@@ -372,12 +420,22 @@ namespace VersOne.Epub.Test.Unit.TestData
                 content: TestEpubFiles.FULL_NAV_FILE_CONTENT
             );
 
+        public static EpubLocalTextContentFile MinimalNavFileWithSvgContentDocument =>
+            new
+            (
+                key: NAV_FILE_NAME,
+                contentType: HTML_CONTENT_TYPE,
+                contentMimeType: HTML_CONTENT_MIME_TYPE,
+                filePath: NAV_FILE_PATH,
+                content: TestEpubFiles.NAV_FILE_WITH_SVG_CONTENT_DOCUMENT_CONTENT
+            );
+
         public static EpubLocalByteContentFile CoverFile =>
             new
             (
                 key: COVER_FILE_NAME,
-                contentType: IMAGE_CONTENT_TYPE,
-                contentMimeType: IMAGE_CONTENT_MIME_TYPE,
+                contentType: IMAGE_JPEG_CONTENT_TYPE,
+                contentMimeType: IMAGE_JPEG_CONTENT_MIME_TYPE,
                 filePath: COVER_FILE_PATH,
                 content: TestEpubFiles.COVER_FILE_CONTENT
             );

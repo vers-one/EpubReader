@@ -63,15 +63,21 @@ namespace VersOne.Epub.Test.Integration.CustomSerialization
                     { nameof(EpubBook.Navigation), PropertyDefaultValue.NULL }
                 }
             );
+#pragma warning disable CS0618
             yield return CreateType<EpubNavigationItem>
             (
                 optionalProperties: new()
                 {
                     { nameof(EpubNavigationItem.Link), PropertyDefaultValue.NULL },
-                    { nameof(EpubNavigationItem.HtmlContentFile), PropertyDefaultValue.NULL },
+                    { nameof(EpubNavigationItem.ContentFile), PropertyDefaultValue.NULL },
                     { nameof(EpubNavigationItem.NestedItems), PropertyDefaultValue.EMPTY_ARRAY }
-                }
+                },
+                ignoredProperties:
+                [
+                    nameof(EpubNavigationItem.HtmlContentFile)
+                ]
             );
+#pragma warning restore CS0618
             yield return CreateType<EpubSchema>
             (
                 optionalProperties: new()

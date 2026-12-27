@@ -3,16 +3,59 @@ using VersOne.Epub.Options;
 using VersOne.Epub.Schema;
 using VersOne.Epub.Test.Comparers;
 using VersOne.Epub.Test.Unit.Mocks;
+using VersOne.Epub.Test.Unit.TestData;
 
 namespace VersOne.Epub.Test.Unit.Readers
 {
     public class NavigationReaderTests
     {
-        private const string CONTENT_DIRECTORY_PATH = "Content";
-        private const string NCX_FILE_NAME = "toc.ncx";
-        private const string NCX_FILE_PATH = $"{CONTENT_DIRECTORY_PATH}/{NCX_FILE_NAME}";
-        private const string NAV_FILE_NAME = "toc.html";
-        private const string NAV_FILE_PATH = $"{CONTENT_DIRECTORY_PATH}/{NAV_FILE_NAME}";
+        private const string CONTENT_DIRECTORY_PATH = TestEpubData.CONTENT_DIRECTORY_PATH;
+        private const string NCX_FILE_NAME = TestEpubData.NCX_FILE_NAME;
+        private const string NCX_FILE_PATH = TestEpubData.NCX_FILE_PATH;
+        private const string NAV_FILE_NAME = TestEpubData.NAV_FILE_NAME;
+        private const string NAV_FILE_PATH = TestEpubData.NAV_FILE_PATH;
+
+        private static EpubSchema Epub2SchemaWithHtmlNavigationContent =>
+            new
+            (
+                package: CreateEmptyPackage(EpubVersion.EPUB_2),
+                epub2Ncx: new
+                (
+                    filePath: NCX_FILE_PATH,
+                    head: new(),
+                    docTitle: null,
+                    docAuthors: null,
+                    navMap: new
+                    (
+                        items:
+                        [
+                            new
+                            (
+                                id: String.Empty,
+                                @class: null,
+                                playOrder: null,
+                                navigationLabels:
+                                [
+                                    new
+                                    (
+                                        text: "Test label"
+                                    )
+                                ],
+                                content: new
+                                (
+                                    source: TestEpubData.CHAPTER1_FILE_NAME
+                                ),
+                                childNavigationPoints: null
+                            )
+                        ]
+                    ),
+                    pageList: null,
+                    navLists: null
+                ),
+                epub3NavDocument: null,
+                mediaOverlays: null,
+                contentDirectoryPath: CONTENT_DIRECTORY_PATH
+            );
 
         private static EpubSchema Epub2SchemaWithoutNavigationLabels =>
             new
@@ -36,7 +79,7 @@ namespace VersOne.Epub.Test.Unit.Readers
                                 navigationLabels: [],
                                 content: new
                                 (
-                                    source: "chapter1.html"
+                                    source: TestEpubData.CHAPTER1_FILE_NAME
                                 ),
                                 childNavigationPoints: null
                             )
@@ -78,7 +121,7 @@ namespace VersOne.Epub.Test.Unit.Readers
                                 ],
                                 content: new
                                 (
-                                    source: "https://example.com/books/123/chapter1.html"
+                                    source: TestEpubData.REMOTE_HTML_CONTENT_FILE_HREF
                                 ),
                                 childNavigationPoints: null
                             )
@@ -92,7 +135,7 @@ namespace VersOne.Epub.Test.Unit.Readers
                 contentDirectoryPath: CONTENT_DIRECTORY_PATH
             );
 
-        private static EpubSchema Epub2SchemaWithMissingContentFile =>
+        private static EpubSchema Epub2SchemaWithNonContentDocumentNavigationContent =>
             new
             (
                 package: CreateEmptyPackage(EpubVersion.EPUB_2),
@@ -120,7 +163,7 @@ namespace VersOne.Epub.Test.Unit.Readers
                                 ],
                                 content: new
                                 (
-                                    source: "chapter1.html"
+                                    source: TestEpubData.IMAGE_JPEG1_FILE_NAME
                                 ),
                                 childNavigationPoints: null
                             )
@@ -130,6 +173,42 @@ namespace VersOne.Epub.Test.Unit.Readers
                     navLists: null
                 ),
                 epub3NavDocument: null,
+                mediaOverlays: null,
+                contentDirectoryPath: CONTENT_DIRECTORY_PATH
+            );
+
+        private static EpubSchema Epub3SchemaWithHtmlNavAnchor =>
+            new
+            (
+                package: CreateEmptyPackage(EpubVersion.EPUB_3),
+                epub2Ncx: null,
+                epub3NavDocument: new
+                (
+                    filePath: NAV_FILE_PATH,
+                    navs:
+                    [
+                        new
+                        (
+                            type: Epub3StructuralSemanticsProperty.TOC,
+                            isHidden: false,
+                            head: null,
+                            ol: new
+                            (
+                                lis:
+                                [
+                                    new
+                                    (
+                                        anchor: new
+                                        (
+                                            text: "Test text",
+                                            href: TestEpubData.CHAPTER1_FILE_NAME
+                                        )
+                                    )
+                                ]
+                            )
+                        )
+                    ]
+                ),
                 mediaOverlays: null,
                 contentDirectoryPath: CONTENT_DIRECTORY_PATH
             );
@@ -156,7 +235,7 @@ namespace VersOne.Epub.Test.Unit.Readers
                                         anchor: new
                                         (
                                             text: "Test text",
-                                            href: "https://example.com/books/123/chapter1.html"
+                                            href: TestEpubData.REMOTE_HTML_CONTENT_FILE_HREF
                                         )
                                     )
                                 ]
@@ -168,7 +247,7 @@ namespace VersOne.Epub.Test.Unit.Readers
                 contentDirectoryPath: CONTENT_DIRECTORY_PATH
             );
 
-        private static EpubSchema Epub3SchemaWithMissingContentFile =>
+        private static EpubSchema Epub3SchemaWithNonContentDocumentFile =>
             new
             (
                 package: CreateEmptyPackage(EpubVersion.EPUB_3),
@@ -192,7 +271,7 @@ namespace VersOne.Epub.Test.Unit.Readers
                                         anchor: new
                                         (
                                             text: "Test text",
-                                            href: "chapter1.html"
+                                            href: TestEpubData.IMAGE_JPEG1_FILE_NAME
                                         )
                                     )
                                 ]
@@ -308,8 +387,8 @@ namespace VersOne.Epub.Test.Unit.Readers
                 mediaOverlays: null,
                 contentDirectoryPath: CONTENT_DIRECTORY_PATH
             );
-            EpubLocalTextContentFileRef testTextContentFileRef = CreateTestHtmlFile("chapter1.html");
-            EpubContentRef epubContentRef = CreateContentRef(null, testTextContentFileRef);
+            EpubLocalTextContentFileRef testTextContentFileRef = CreateTestHtmlFileRef("chapter1.html");
+            EpubContentRef epubContentRef = CreateContentRefWithHtmlFiles(null, testTextContentFileRef);
             EpubNavigationItemRef expectedNavigationItem1 = CreateNavigationLink("Test label 1", "chapter1.html", testTextContentFileRef);
             EpubNavigationItemRef expectedNavigationItem2 = CreateNavigationLink("Test label 3", "chapter1.html#section-1", testTextContentFileRef);
             expectedNavigationItem1.NestedItems.Add(expectedNavigationItem2);
@@ -435,12 +514,12 @@ namespace VersOne.Epub.Test.Unit.Readers
                 mediaOverlays: null,
                 contentDirectoryPath: CONTENT_DIRECTORY_PATH
             );
-            EpubLocalTextContentFileRef test1TextContentFileRef = CreateTestHtmlFile("toc", "chapter1.html");
-            EpubLocalTextContentFileRef test2TextContentFileRef = CreateTestHtmlFile("toc/Subdirectory", "chapter2.html");
-            EpubLocalTextContentFileRef test3TextContentFileRef = CreateTestHtmlFile(null, "chapter3.html");
-            EpubLocalTextContentFileRef test4TextContentFileRef = CreateTestHtmlFile("OtherDirectory", "chapter4.html");
-            EpubLocalTextContentFileRef test5TextContentFileRef = CreateTestHtmlFile("OtherDirectory/Subdirectory", "chapter5.html");
-            EpubContentRef epubContentRef = CreateContentRef(null, test1TextContentFileRef, test2TextContentFileRef, test3TextContentFileRef,
+            EpubLocalTextContentFileRef test1TextContentFileRef = CreateTestHtmlFileRef("toc", "chapter1.html");
+            EpubLocalTextContentFileRef test2TextContentFileRef = CreateTestHtmlFileRef("toc/Subdirectory", "chapter2.html");
+            EpubLocalTextContentFileRef test3TextContentFileRef = CreateTestHtmlFileRef(null, "chapter3.html");
+            EpubLocalTextContentFileRef test4TextContentFileRef = CreateTestHtmlFileRef("OtherDirectory", "chapter4.html");
+            EpubLocalTextContentFileRef test5TextContentFileRef = CreateTestHtmlFileRef("OtherDirectory/Subdirectory", "chapter5.html");
+            EpubContentRef epubContentRef = CreateContentRefWithHtmlFiles(null, test1TextContentFileRef, test2TextContentFileRef, test3TextContentFileRef,
                 test4TextContentFileRef, test5TextContentFileRef);
             EpubNavigationItemRef expectedNavigationItem1 = CreateNavigationLink("Chapter 1", "toc", "chapter1.html", test1TextContentFileRef);
             EpubNavigationItemRef expectedNavigationItem2 = CreateNavigationLink("Chapter 2", "toc", "Subdirectory/chapter2.html", test2TextContentFileRef);
@@ -459,6 +538,61 @@ namespace VersOne.Epub.Test.Unit.Readers
             TestSuccessfulOperation(epubSchema, epubContentRef, expectedNavigationItems);
         }
 
+        [Fact(DisplayName = "Getting navigation items for EPUB 2 schemas with an NCX navigation point pointing to an SVG content document should succeed")]
+        public void GetNavigationItemsForEpub2WithSvgContentDocumentTest()
+        {
+            EpubSchema epubSchema = new
+            (
+                package: CreateEmptyPackage(EpubVersion.EPUB_2),
+                epub2Ncx: new
+                (
+                    filePath: NCX_FILE_PATH,
+                    head: new(),
+                    docTitle: null,
+                    docAuthors: null,
+                    navMap: new
+                    (
+                        items:
+                        [
+                            new
+                            (
+                                id: String.Empty,
+                                @class: null,
+                                playOrder: null,
+                                navigationLabels:
+                                [
+                                    new
+                                    (
+                                        text: "Test label"
+                                    )
+                                ],
+                                content: new
+                                (
+                                    source: TestEpubData.IMAGE_SVG_FILE_NAME
+                                ),
+                                childNavigationPoints: null
+                            )
+                        ]
+                    ),
+                    pageList: null,
+                    navLists: null
+                ),
+                epub3NavDocument: null,
+                mediaOverlays: null,
+                contentDirectoryPath: CONTENT_DIRECTORY_PATH
+            );
+            EpubLocalByteContentFileRef svgByteFileRef = CreateTestByteFileRef(CONTENT_DIRECTORY_PATH, TestEpubData.IMAGE_SVG_FILE_NAME,
+                TestEpubData.IMAGE_SVG_CONTENT_TYPE, TestEpubData.IMAGE_SVG_CONTENT_MIME_TYPE, TestEpubFiles.IMAGE_SVG_TEXT_FILE_CONTENT);
+            EpubContentRef epubContentRef = CreateContentRefWithImageFiles(null, svgByteFileRef);
+            EpubLocalTextContentFileRef expectedSvgTextFileRef = CreateTestTextFileRef(CONTENT_DIRECTORY_PATH, TestEpubData.IMAGE_SVG_FILE_NAME,
+                TestEpubData.IMAGE_SVG_CONTENT_TYPE, TestEpubData.IMAGE_SVG_CONTENT_MIME_TYPE, TestEpubFiles.IMAGE_SVG_TEXT_FILE_CONTENT);
+            List<EpubNavigationItemRef> expectedNavigationItems =
+            [
+                CreateNavigationLink("Test label", TestEpubData.IMAGE_SVG_FILE_NAME, expectedSvgTextFileRef)
+            ];
+            TestSuccessfulOperation(epubSchema, epubContentRef, expectedNavigationItems);
+        }
+
         [Fact(DisplayName = "GetNavigationItems should throw a Epub2NcxException if an NCX navigation point has no navigation labels and no NavigationReaderOptions are provided")]
         public void GetNavigationItemsForEpub2WithoutNavigationLabelsAndDefaultOptionsTest()
         {
@@ -471,8 +605,8 @@ namespace VersOne.Epub.Test.Unit.Readers
         public void GetNavigationItemsForEpub2WithoutNavigationLabelsAndAllowEpub2NavigationItemsWithEmptyTitlesTest()
         {
             EpubSchema epubSchema = Epub2SchemaWithoutNavigationLabels;
-            EpubLocalTextContentFileRef testTextContentFileRef = CreateTestHtmlFile(CONTENT_DIRECTORY_PATH, "chapter1.html");
-            EpubContentRef epubContentRef = CreateContentRef(null, testTextContentFileRef);
+            EpubLocalTextContentFileRef testTextContentFileRef = CreateTestHtmlFileRef(CONTENT_DIRECTORY_PATH, "chapter1.html");
+            EpubContentRef epubContentRef = CreateContentRefWithHtmlFiles(null, testTextContentFileRef);
             List<EpubNavigationItemRef> expectedNavigationItems =
             [
                 CreateNavigationLink(String.Empty, CONTENT_DIRECTORY_PATH, "chapter1.html", testTextContentFileRef)
@@ -508,7 +642,7 @@ namespace VersOne.Epub.Test.Unit.Readers
         [Fact(DisplayName = "GetNavigationItems should throw a Epub2NcxException if the file referenced by an NCX navigation point is missing in the EpubContentRef and no NavigationReaderOptions are provided")]
         public void GetNavigationItemsForEpub2WithMissingContentFileAndDefaultOptionsTest()
         {
-            EpubSchema epubSchema = Epub2SchemaWithMissingContentFile;
+            EpubSchema epubSchema = Epub2SchemaWithHtmlNavigationContent;
             EpubContentRef epubContentRef = new();
             TestEpub2FailingReadOperation(epubSchema, epubContentRef);
         }
@@ -516,12 +650,35 @@ namespace VersOne.Epub.Test.Unit.Readers
         [Fact(DisplayName = "GetNavigationItems should skip NCX navigation points referencing files that are missing in the EpubContentRef when SkipNavigationItemsReferencingMissingContent = true")]
         public void GetNavigationItemsForEpub2WithMissingContentFileAndSkipNavigationItemsReferencingMissingContentTest()
         {
-            EpubSchema epubSchema = Epub2SchemaWithMissingContentFile;
+            EpubSchema epubSchema = Epub2SchemaWithHtmlNavigationContent;
             EpubContentRef epubContentRef = new();
             List<EpubNavigationItemRef> expectedNavigationItems = [];
             NavigationReaderOptions navigationReaderOptions = new()
             {
                 SkipNavigationItemsReferencingMissingContent = true
+            };
+            TestSuccessfulOperation(epubSchema, epubContentRef, expectedNavigationItems, navigationReaderOptions);
+        }
+
+        [Fact(DisplayName = "GetNavigationItems should throw a Epub2NcxException if the file referenced by an NCX navigation point is not an EPUB content document and no NavigationReaderOptions are provided")]
+        public void GetNavigationItemsForEpub2WithNonContentDocumentFileAndDefaultOptionsTest()
+        {
+            EpubSchema epubSchema = Epub2SchemaWithNonContentDocumentNavigationContent;
+            EpubLocalByteContentFileRef imageJpegFileRef = CreateTestImageJpegFileRef(TestEpubData.IMAGE_JPEG1_FILE_NAME);
+            EpubContentRef epubContentRef = CreateContentRefWithImageFiles(null, imageJpegFileRef);
+            TestEpub2FailingReadOperation(epubSchema, epubContentRef);
+        }
+
+        [Fact(DisplayName = "GetNavigationItems should skip NCX navigation points referencing files that are not EPUB content documents when SkipNavigationItemsReferencingNonContentDocuments = true")]
+        public void GetNavigationItemsForEpub2WithNonContentDocumentFileAndSkipNavigationItemsReferencingNonContentDocumentsTest()
+        {
+            EpubSchema epubSchema = Epub2SchemaWithNonContentDocumentNavigationContent;
+            EpubLocalByteContentFileRef imageJpegFileRef = CreateTestImageJpegFileRef(TestEpubData.IMAGE_JPEG1_FILE_NAME);
+            EpubContentRef epubContentRef = CreateContentRefWithImageFiles(null, imageJpegFileRef);
+            List<EpubNavigationItemRef> expectedNavigationItems = [];
+            NavigationReaderOptions navigationReaderOptions = new()
+            {
+                SkipNavigationItemsReferencingNonContentDocuments = true
             };
             TestSuccessfulOperation(epubSchema, epubContentRef, expectedNavigationItems, navigationReaderOptions);
         }
@@ -626,9 +783,9 @@ namespace VersOne.Epub.Test.Unit.Readers
                 contentDirectoryPath: CONTENT_DIRECTORY_PATH
             );
             EpubLocalTextContentFileRef testNavigationHtmlFileRef = CreateTestNavigationFile();
-            EpubLocalTextContentFileRef testTextContentFileRef1 = CreateTestHtmlFile("chapter1.html");
-            EpubLocalTextContentFileRef testTextContentFileRef2 = CreateTestHtmlFile("chapter2.html");
-            EpubContentRef epubContentRef = CreateContentRef(testNavigationHtmlFileRef, testTextContentFileRef1, testTextContentFileRef2);
+            EpubLocalTextContentFileRef testTextContentFileRef1 = CreateTestHtmlFileRef("chapter1.html");
+            EpubLocalTextContentFileRef testTextContentFileRef2 = CreateTestHtmlFileRef("chapter2.html");
+            EpubContentRef epubContentRef = CreateContentRefWithHtmlFiles(testNavigationHtmlFileRef, testTextContentFileRef1, testTextContentFileRef2);
             EpubNavigationItemRef expectedNavigationItem1 = CreateNavigationHeader("Test header");
             EpubNavigationItemRef expectedNavigationItem2 = CreateNavigationLink("Test text 1", "chapter1.html", testTextContentFileRef1);
             EpubNavigationItemRef expectedNavigationItem3 = CreateNavigationLink("Test text 2", "chapter1.html#section-1", testTextContentFileRef1);
@@ -714,12 +871,12 @@ namespace VersOne.Epub.Test.Unit.Readers
                 contentDirectoryPath: CONTENT_DIRECTORY_PATH
             );
             EpubLocalTextContentFileRef testNavigationHtmlFileRef = CreateTestNavigationFile();
-            EpubLocalTextContentFileRef test1TextContentFileRef = CreateTestHtmlFile("nav", "chapter1.html");
-            EpubLocalTextContentFileRef test2TextContentFileRef = CreateTestHtmlFile("nav/Subdirectory", "chapter2.html");
-            EpubLocalTextContentFileRef test3TextContentFileRef = CreateTestHtmlFile(null, "chapter3.html");
-            EpubLocalTextContentFileRef test4TextContentFileRef = CreateTestHtmlFile("OtherDirectory", "chapter4.html");
-            EpubLocalTextContentFileRef test5TextContentFileRef = CreateTestHtmlFile("OtherDirectory/Subdirectory", "chapter5.html");
-            EpubContentRef epubContentRef = CreateContentRef(testNavigationHtmlFileRef, test1TextContentFileRef, test2TextContentFileRef, test3TextContentFileRef,
+            EpubLocalTextContentFileRef test1TextContentFileRef = CreateTestHtmlFileRef("nav", "chapter1.html");
+            EpubLocalTextContentFileRef test2TextContentFileRef = CreateTestHtmlFileRef("nav/Subdirectory", "chapter2.html");
+            EpubLocalTextContentFileRef test3TextContentFileRef = CreateTestHtmlFileRef(null, "chapter3.html");
+            EpubLocalTextContentFileRef test4TextContentFileRef = CreateTestHtmlFileRef("OtherDirectory", "chapter4.html");
+            EpubLocalTextContentFileRef test5TextContentFileRef = CreateTestHtmlFileRef("OtherDirectory/Subdirectory", "chapter5.html");
+            EpubContentRef epubContentRef = CreateContentRefWithHtmlFiles(testNavigationHtmlFileRef, test1TextContentFileRef, test2TextContentFileRef, test3TextContentFileRef,
                 test4TextContentFileRef, test5TextContentFileRef);
             EpubNavigationItemRef expectedNavigationItem1 = CreateNavigationHeader("Test header");
             EpubNavigationItemRef expectedNavigationItem2 = CreateNavigationLink("Chapter 1", "nav", "chapter1.html", test1TextContentFileRef);
@@ -763,7 +920,7 @@ namespace VersOne.Epub.Test.Unit.Readers
                                         anchor: new
                                         (
                                             text: "Test text",
-                                            href: "chapter1.html"
+                                            href: TestEpubData.CHAPTER1_FILE_NAME
                                         )
                                     )
                                 ]
@@ -775,11 +932,11 @@ namespace VersOne.Epub.Test.Unit.Readers
                 contentDirectoryPath: CONTENT_DIRECTORY_PATH
             );
             EpubLocalTextContentFileRef testNavigationHtmlFileRef = CreateTestNavigationFile();
-            EpubLocalTextContentFileRef testTextContentFileRef = CreateTestHtmlFile("chapter1.html");
-            EpubContentRef epubContentRef = CreateContentRef(testNavigationHtmlFileRef, testTextContentFileRef);
+            EpubLocalTextContentFileRef testTextContentFileRef = CreateTestHtmlFileRef(TestEpubData.CHAPTER1_FILE_NAME);
+            EpubContentRef epubContentRef = CreateContentRefWithHtmlFiles(testNavigationHtmlFileRef, testTextContentFileRef);
             List<EpubNavigationItemRef> expectedNavigationItems =
             [
-                CreateNavigationLink("Test text", "chapter1.html", testTextContentFileRef)
+                CreateNavigationLink("Test text", TestEpubData.CHAPTER1_FILE_NAME, testTextContentFileRef)
             ];
             TestSuccessfulOperation(epubSchema, epubContentRef, expectedNavigationItems);
         }
@@ -813,7 +970,7 @@ namespace VersOne.Epub.Test.Unit.Readers
                 contentDirectoryPath: CONTENT_DIRECTORY_PATH
             );
             EpubLocalTextContentFileRef testNavigationHtmlFileRef = CreateTestNavigationFile();
-            EpubContentRef epubContentRef = CreateContentRef(testNavigationHtmlFileRef);
+            EpubContentRef epubContentRef = CreateContentRefWithHtmlFiles(testNavigationHtmlFileRef);
             List<EpubNavigationItemRef> expectedNavigationItems = [];
             TestSuccessfulOperation(epubSchema, epubContentRef, expectedNavigationItems);
         }
@@ -854,7 +1011,7 @@ namespace VersOne.Epub.Test.Unit.Readers
                 contentDirectoryPath: CONTENT_DIRECTORY_PATH
             );
             EpubLocalTextContentFileRef testNavigationHtmlFileRef = CreateTestNavigationFile();
-            EpubContentRef epubContentRef = CreateContentRef(testNavigationHtmlFileRef);
+            EpubContentRef epubContentRef = CreateContentRefWithHtmlFiles(testNavigationHtmlFileRef);
             List<EpubNavigationItemRef> expectedNavigationItems =
             [
                 CreateNavigationHeader("Null href test")
@@ -887,7 +1044,7 @@ namespace VersOne.Epub.Test.Unit.Readers
                                         (
                                             text: String.Empty,
                                             title: "Test title 1",
-                                            href: "chapter1.html"
+                                            href: TestEpubData.CHAPTER1_FILE_NAME
                                         )
                                     ),
                                     new
@@ -897,7 +1054,7 @@ namespace VersOne.Epub.Test.Unit.Readers
                                             text: String.Empty,
                                             title: null,
                                             alt: "Test alt 2",
-                                            href: "chapter1.html"
+                                            href: TestEpubData.CHAPTER1_FILE_NAME
                                         )
                                     ),
                                     new
@@ -907,7 +1064,7 @@ namespace VersOne.Epub.Test.Unit.Readers
                                             text: String.Empty,
                                             title: String.Empty,
                                             alt: "Test alt 3",
-                                            href: "chapter1.html"
+                                            href: TestEpubData.CHAPTER1_FILE_NAME
                                         )
                                     ),
                                     new
@@ -917,7 +1074,7 @@ namespace VersOne.Epub.Test.Unit.Readers
                                             text: String.Empty,
                                             title: null,
                                             alt: null,
-                                            href: "chapter1.html"
+                                            href: TestEpubData.CHAPTER1_FILE_NAME
                                         )
                                     ),
                                     new
@@ -927,7 +1084,7 @@ namespace VersOne.Epub.Test.Unit.Readers
                                             text: String.Empty,
                                             title: null,
                                             alt: String.Empty,
-                                            href: "chapter1.html"
+                                            href: TestEpubData.CHAPTER1_FILE_NAME
                                         )
                                     ),
                                     new
@@ -983,15 +1140,15 @@ namespace VersOne.Epub.Test.Unit.Readers
                 contentDirectoryPath: CONTENT_DIRECTORY_PATH
             );
             EpubLocalTextContentFileRef testNavigationHtmlFileRef = CreateTestNavigationFile();
-            EpubLocalTextContentFileRef testTextContentFileRef = CreateTestHtmlFile("chapter1.html");
-            EpubContentRef epubContentRef = CreateContentRef(testNavigationHtmlFileRef, testTextContentFileRef);
+            EpubLocalTextContentFileRef testTextContentFileRef = CreateTestHtmlFileRef(TestEpubData.CHAPTER1_FILE_NAME);
+            EpubContentRef epubContentRef = CreateContentRefWithHtmlFiles(testNavigationHtmlFileRef, testTextContentFileRef);
             List<EpubNavigationItemRef> expectedNavigationItems =
             [
-                CreateNavigationLink("Test title 1", "chapter1.html", testTextContentFileRef),
-                CreateNavigationLink("Test alt 2", "chapter1.html", testTextContentFileRef),
-                CreateNavigationLink("Test alt 3", "chapter1.html", testTextContentFileRef),
-                CreateNavigationLink(String.Empty, "chapter1.html", testTextContentFileRef),
-                CreateNavigationLink(String.Empty, "chapter1.html", testTextContentFileRef),
+                CreateNavigationLink("Test title 1", TestEpubData.CHAPTER1_FILE_NAME, testTextContentFileRef),
+                CreateNavigationLink("Test alt 2", TestEpubData.CHAPTER1_FILE_NAME, testTextContentFileRef),
+                CreateNavigationLink("Test alt 3", TestEpubData.CHAPTER1_FILE_NAME, testTextContentFileRef),
+                CreateNavigationLink(String.Empty, TestEpubData.CHAPTER1_FILE_NAME, testTextContentFileRef),
+                CreateNavigationLink(String.Empty, TestEpubData.CHAPTER1_FILE_NAME, testTextContentFileRef),
                 CreateNavigationHeader("Test title 6"),
                 CreateNavigationHeader("Test alt 7"),
                 CreateNavigationHeader("Test alt 8"),
@@ -1001,20 +1158,62 @@ namespace VersOne.Epub.Test.Unit.Readers
             TestSuccessfulOperation(epubSchema, epubContentRef, expectedNavigationItems);
         }
 
+        [Fact(DisplayName = "Getting navigation items for EPUB 3 schemas with a navigation anchor pointing to an SVG content document should succeed")]
+        public void GetNavigationItemsForEpub3WithSvgContentDocumentTest()
+        {
+            EpubSchema epubSchema = new
+            (
+                package: CreateEmptyPackage(EpubVersion.EPUB_3),
+                epub2Ncx: null,
+                epub3NavDocument: new
+                (
+                    filePath: NAV_FILE_PATH,
+                    navs:
+                    [
+                        new
+                        (
+                            type: Epub3StructuralSemanticsProperty.TOC,
+                            isHidden: false,
+                            head: null,
+                            ol: new
+                            (
+                                lis:
+                                [
+                                    new
+                                    (
+                                        anchor: new
+                                        (
+                                            text: "Test SVG",
+                                            href: TestEpubData.IMAGE_SVG_FILE_NAME
+                                        )
+                                    )
+                                ]
+                            )
+                        )
+                    ]
+                ),
+                mediaOverlays: null,
+                contentDirectoryPath: CONTENT_DIRECTORY_PATH
+            );
+            EpubLocalTextContentFileRef testNavigationHtmlFileRef = CreateTestNavigationFile();
+            EpubLocalByteContentFileRef svgByteFileRef = CreateTestByteFileRef(CONTENT_DIRECTORY_PATH, TestEpubData.IMAGE_SVG_FILE_NAME,
+                TestEpubData.IMAGE_SVG_CONTENT_TYPE, TestEpubData.IMAGE_SVG_CONTENT_MIME_TYPE, TestEpubFiles.IMAGE_SVG_TEXT_FILE_CONTENT);
+            EpubContentRef epubContentRef = CreateContentRefWithImageFiles(testNavigationHtmlFileRef, svgByteFileRef);
+            EpubLocalTextContentFileRef expectedSvgTextFileRef = CreateTestTextFileRef(CONTENT_DIRECTORY_PATH, TestEpubData.IMAGE_SVG_FILE_NAME,
+                TestEpubData.IMAGE_SVG_CONTENT_TYPE, TestEpubData.IMAGE_SVG_CONTENT_MIME_TYPE, TestEpubFiles.IMAGE_SVG_TEXT_FILE_CONTENT);
+            List<EpubNavigationItemRef> expectedNavigationItems =
+            [
+                CreateNavigationLink("Test SVG", TestEpubData.IMAGE_SVG_FILE_NAME, expectedSvgTextFileRef)
+            ];
+            TestSuccessfulOperation(epubSchema, epubContentRef, expectedNavigationItems);
+        }
+
         [Fact(DisplayName = "GetNavigationItems should throw Epub3NavException if a EPUB 3 navigation anchor points to a remote resource and no NavigationReaderOptions are provided")]
         public void GetNavigationItemsWithRemoteContentFileAndDefaultOptionsTest()
         {
             EpubSchema epubSchema = Epub3SchemaWithRemoteNavigationPoint;
             EpubLocalTextContentFileRef testNavigationHtmlFileRef = CreateTestNavigationFile();
-            List<EpubLocalTextContentFileRef> htmlLocal =
-            [
-                testNavigationHtmlFileRef
-            ];
-            EpubContentRef epubContentRef = new
-            (
-                navigationHtmlFile: testNavigationHtmlFileRef,
-                html: new EpubContentCollectionRef<EpubLocalTextContentFileRef, EpubRemoteTextContentFileRef>(htmlLocal.AsReadOnly())
-            );
+            EpubContentRef epubContentRef = CreateContentRefWithHtmlFiles(testNavigationHtmlFileRef);
             TestEpub3FailingReadOperation(epubSchema, epubContentRef);
         }
 
@@ -1023,15 +1222,7 @@ namespace VersOne.Epub.Test.Unit.Readers
         {
             EpubSchema epubSchema = Epub3SchemaWithRemoteNavigationPoint;
             EpubLocalTextContentFileRef testNavigationHtmlFileRef = CreateTestNavigationFile();
-            List<EpubLocalTextContentFileRef> htmlLocal =
-            [
-                testNavigationHtmlFileRef
-            ];
-            EpubContentRef epubContentRef = new
-            (
-                navigationHtmlFile: testNavigationHtmlFileRef,
-                html: new EpubContentCollectionRef<EpubLocalTextContentFileRef, EpubRemoteTextContentFileRef>(htmlLocal.AsReadOnly())
-            );
+            EpubContentRef epubContentRef = CreateContentRefWithHtmlFiles(testNavigationHtmlFileRef);
             List<EpubNavigationItemRef> expectedNavigationItems = [];
             NavigationReaderOptions navigationReaderOptions = new()
             {
@@ -1043,7 +1234,7 @@ namespace VersOne.Epub.Test.Unit.Readers
         [Fact(DisplayName = "GetNavigationItems should throw a Epub3NavException if the file referenced by a EPUB 3 navigation Li item is missing in the EpubContentRef and no NavigationReaderOptions are provided")]
         public void GetNavigationItemsForEpub3WithMissingContentAndDefaultOptionsFile()
         {
-            EpubSchema epubSchema = Epub3SchemaWithMissingContentFile;
+            EpubSchema epubSchema = Epub3SchemaWithHtmlNavAnchor;
             EpubContentRef epubContentRef = new();
             TestEpub3FailingReadOperation(epubSchema, epubContentRef);
         }
@@ -1051,7 +1242,7 @@ namespace VersOne.Epub.Test.Unit.Readers
         [Fact(DisplayName = "GetNavigationItems should skip EPUB 3 navigation Li items referencing files that are missing in the EpubContentRef when SkipNavigationItemsReferencingMissingContent = true")]
         public void GetNavigationItemsForEpub3WithMissingContentAndSkipNavigationItemsReferencingMissingContentFile()
         {
-            EpubSchema epubSchema = Epub3SchemaWithMissingContentFile;
+            EpubSchema epubSchema = Epub3SchemaWithHtmlNavAnchor;
             EpubContentRef epubContentRef = new();
             List<EpubNavigationItemRef> expectedNavigationItems = [];
             NavigationReaderOptions navigationReaderOptions = new()
@@ -1061,20 +1252,68 @@ namespace VersOne.Epub.Test.Unit.Readers
             TestSuccessfulOperation(epubSchema, epubContentRef, expectedNavigationItems, navigationReaderOptions);
         }
 
+        [Fact(DisplayName = "GetNavigationItems should throw a Epub3NavException if the file referenced by a EPUB 3 navigation Li item is not an EPUB content document and no NavigationReaderOptions are provided")]
+        public void GetNavigationItemsForEpub3WithNonContentDocumentFileAndDefaultOptionsTest()
+        {
+            EpubSchema epubSchema = Epub3SchemaWithNonContentDocumentFile;
+            EpubLocalTextContentFileRef testNavigationHtmlFileRef = CreateTestNavigationFile();
+            EpubLocalByteContentFileRef imageFileRef = CreateTestImageJpegFileRef(TestEpubData.IMAGE_JPEG1_FILE_NAME);
+            EpubContentRef epubContentRef = CreateContentRefWithImageFiles(testNavigationHtmlFileRef, imageFileRef);
+            TestEpub3FailingReadOperation(epubSchema, epubContentRef);
+        }
+
+        [Fact(DisplayName = "GetNavigationItems should skip EPUB 3 navigation Li items referencing referencing files that are not EPUB content documents when SkipNavigationItemsReferencingNonContentDocuments = true")]
+        public void GetNavigationItemsForEpub3WithNonContentDocumentFileAndSkipNavigationItemsReferencingNonContentDocumentsTest()
+        {
+            EpubSchema epubSchema = Epub3SchemaWithNonContentDocumentFile;
+            EpubLocalTextContentFileRef testNavigationHtmlFileRef = CreateTestNavigationFile();
+            EpubLocalByteContentFileRef imageFileRef = CreateTestImageJpegFileRef(TestEpubData.IMAGE_JPEG1_FILE_NAME);
+            EpubContentRef epubContentRef = CreateContentRefWithImageFiles(testNavigationHtmlFileRef, imageFileRef);
+            List<EpubNavigationItemRef> expectedNavigationItems = [];
+            NavigationReaderOptions navigationReaderOptions = new()
+            {
+                SkipNavigationItemsReferencingNonContentDocuments = true
+            };
+            TestSuccessfulOperation(epubSchema, epubContentRef, expectedNavigationItems, navigationReaderOptions);
+        }
+
         private static EpubLocalTextContentFileRef CreateTestNavigationFile()
         {
-            return CreateTestHtmlFile("toc.html");
+            return CreateTestHtmlFileRef("toc.html");
         }
 
-        private static EpubLocalTextContentFileRef CreateTestHtmlFile(string htmlFileName)
+        private static EpubLocalTextContentFileRef CreateTestHtmlFileRef(string htmlFileName)
         {
-            return CreateTestHtmlFile(CONTENT_DIRECTORY_PATH, htmlFileName);
+            return CreateTestHtmlFileRef(CONTENT_DIRECTORY_PATH, htmlFileName);
         }
 
-        private static EpubLocalTextContentFileRef CreateTestHtmlFile(string? directory, string htmlFileName)
+        private static EpubLocalTextContentFileRef CreateTestHtmlFileRef(string? directory, string htmlFileName)
         {
-            return new(new EpubContentFileRefMetadata(htmlFileName, EpubContentType.XHTML_1_1, "application/xhtml+xml"),
-                directory != null ? $"{directory}/{htmlFileName}" : htmlFileName, new TestZipFileEntry(), new TestEpubContentLoader());
+            return CreateTestTextFileRef(directory, htmlFileName, EpubContentType.XHTML_1_1, TestEpubData.HTML_CONTENT_MIME_TYPE);
+        }
+
+        private static EpubLocalTextContentFileRef CreateTestTextFileRef(string? directory, string fileName, EpubContentType contentType,
+            string contentMimeType, string? content = null)
+        {
+            return new(new EpubContentFileRefMetadata(fileName, contentType, contentMimeType), directory != null ? $"{directory}/{fileName}" : fileName,
+                new TestZipFileEntry(content),  new TestEpubContentLoader(content));
+        }
+
+        private static EpubLocalByteContentFileRef CreateTestImageJpegFileRef(string imageFileName)
+        {
+            return CreateTestByteFileRef(CONTENT_DIRECTORY_PATH, imageFileName, EpubContentType.IMAGE_JPEG, TestEpubData.IMAGE_JPEG_CONTENT_MIME_TYPE);
+        }
+
+        private static EpubLocalByteContentFileRef CreateTestImageSvgFileRef(string imageFileName, string content)
+        {
+            return CreateTestByteFileRef(CONTENT_DIRECTORY_PATH, imageFileName, EpubContentType.IMAGE_JPEG, TestEpubData.IMAGE_SVG_CONTENT_MIME_TYPE, content);
+        }
+
+        private static EpubLocalByteContentFileRef CreateTestByteFileRef(string? directory, string fileName, EpubContentType contentType,
+            string contentMimeType, string? content = null)
+        {
+            return new(new EpubContentFileRefMetadata(fileName, contentType, contentMimeType), directory != null ? $"{directory}/{fileName}" : fileName,
+                new TestZipFileEntry(content), new TestEpubContentLoader(content));
         }
 
         private static EpubPackage CreateEmptyPackage(EpubVersion epubVersion)
@@ -1102,7 +1341,7 @@ namespace VersOne.Epub.Test.Unit.Readers
                 type: EpubNavigationItemType.LINK,
                 title: title,
                 link: new(htmlFileUrl, directory),
-                htmlContentFileRef: htmlFileRef,
+                contentFileRef: htmlFileRef,
                 nestedItems: null
             );
         }
@@ -1114,26 +1353,56 @@ namespace VersOne.Epub.Test.Unit.Readers
                 type: EpubNavigationItemType.HEADER,
                 title: title,
                 link: null,
-                htmlContentFileRef: null,
+                contentFileRef: null,
                 nestedItems: null
             );
         }
 
-        private static EpubContentRef CreateContentRef(EpubLocalTextContentFileRef? navigationHtmlFile, params EpubLocalTextContentFileRef[] htmlFiles)
+        private static EpubContentRef CreateContentRefWithHtmlFiles(EpubLocalTextContentFileRef? navigationHtmlFile,
+            params EpubLocalTextContentFileRef[] htmlFiles)
         {
-            List<EpubLocalTextContentFileRef> local = [];
+            return CreateContentRef(navigationHtmlFile, htmlFiles, null);
+        }
+
+        private static EpubContentRef CreateContentRefWithImageFiles(EpubLocalTextContentFileRef? navigationHtmlFile,
+            params EpubLocalByteContentFileRef[] imageFiles)
+        {
+            return CreateContentRef(navigationHtmlFile, null, imageFiles);
+        }
+
+        private static EpubContentRef CreateContentRef(EpubLocalTextContentFileRef? navigationHtmlFile, EpubLocalTextContentFileRef[]? htmlFiles,
+            EpubLocalByteContentFileRef[]? imageFiles)
+        {
+            List<EpubLocalTextContentFileRef> htmlLocal = [];
+            List<EpubLocalByteContentFileRef> imagesLocal = [];
+            List<EpubLocalContentFileRef> allFilesLocal = [];
             if (navigationHtmlFile != null)
             {
-                local.Add(navigationHtmlFile);
+                htmlLocal.Add(navigationHtmlFile);
+                allFilesLocal.Add(navigationHtmlFile);
             }
-            foreach (EpubLocalTextContentFileRef htmlFile in htmlFiles)
+            if (htmlFiles != null)
             {
-                local.Add(htmlFile);
+                foreach (EpubLocalTextContentFileRef htmlFile in htmlFiles)
+                {
+                    htmlLocal.Add(htmlFile);
+                    allFilesLocal.Add(htmlFile);
+                }
+            }
+            if (imageFiles != null)
+            {
+                foreach (EpubLocalByteContentFileRef imageFile in imageFiles)
+                {
+                    imagesLocal.Add(imageFile);
+                    allFilesLocal.Add(imageFile);
+                }
             }
             EpubContentRef result = new
             (
                 navigationHtmlFile: navigationHtmlFile,
-                html: new EpubContentCollectionRef<EpubLocalTextContentFileRef, EpubRemoteTextContentFileRef>(local.AsReadOnly())
+                html: new EpubContentCollectionRef<EpubLocalTextContentFileRef, EpubRemoteTextContentFileRef>(htmlLocal.AsReadOnly()),
+                images: new EpubContentCollectionRef<EpubLocalByteContentFileRef, EpubRemoteByteContentFileRef>(imagesLocal.AsReadOnly()),
+                allFiles: new EpubContentCollectionRef<EpubLocalContentFileRef, EpubRemoteContentFileRef>(allFilesLocal.AsReadOnly())
             );
             return result;
         }

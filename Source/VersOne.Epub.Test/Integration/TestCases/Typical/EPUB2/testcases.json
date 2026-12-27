@@ -163,7 +163,7 @@
             "ContentFilePath": "Content/chapter1.html",
             "Anchor": null
           },
-          "HtmlContentFile": {
+          "ContentFile": {
             "$ref": 3
           },
           "NestedItems": [
@@ -175,7 +175,7 @@
                 "ContentFilePath": "Content/chapter1.html",
                 "Anchor": "section-1"
               },
-              "HtmlContentFile": {
+              "ContentFile": {
                 "$ref": 3
               }
             },
@@ -187,7 +187,7 @@
                 "ContentFilePath": "Content/chapter1.html",
                 "Anchor": "section-2"
               },
-              "HtmlContentFile": {
+              "ContentFile": {
                 "$ref": 3
               }
             }
@@ -201,7 +201,7 @@
             "ContentFilePath": "Content/chapter2.html",
             "Anchor": null
           },
-          "HtmlContentFile": {
+          "ContentFile": {
             "$ref": 4
           }
         },
@@ -213,7 +213,7 @@
             "ContentFilePath": "Content/chapter3.html",
             "Anchor": null
           },
-          "HtmlContentFile": {
+          "ContentFile": {
             "$ref": 5
           }
         }

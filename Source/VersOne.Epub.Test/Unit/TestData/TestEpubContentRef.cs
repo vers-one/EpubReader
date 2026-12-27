@@ -132,10 +132,10 @@ namespace VersOne.Epub.Test.Unit.TestData
             CreateLocalTextContentFileRef(STYLES2_FILE_NAME, CSS_CONTENT_TYPE, CSS_CONTENT_MIME_TYPE);
 
         public EpubLocalByteContentFileRef Image1FileRef =>
-            CreateLocalByteContentFileRef(IMAGE1_FILE_NAME, IMAGE_CONTENT_TYPE, IMAGE_CONTENT_MIME_TYPE);
+            CreateLocalByteContentFileRef(IMAGE_JPEG1_FILE_NAME, IMAGE_JPEG_CONTENT_TYPE, IMAGE_JPEG_CONTENT_MIME_TYPE);
 
         public EpubLocalByteContentFileRef Image2FileRef =>
-            CreateLocalByteContentFileRef(IMAGE2_FILE_NAME, IMAGE_CONTENT_TYPE, IMAGE_CONTENT_MIME_TYPE);
+            CreateLocalByteContentFileRef(IMAGE_JPEG2_FILE_NAME, IMAGE_JPEG_CONTENT_TYPE, IMAGE_JPEG_CONTENT_MIME_TYPE);
 
         public EpubLocalByteContentFileRef Font1FileRef =>
             CreateLocalByteContentFileRef(FONT1_FILE_NAME, FONT_CONTENT_TYPE, FONT_CONTENT_MIME_TYPE);
@@ -159,7 +159,7 @@ namespace VersOne.Epub.Test.Unit.TestData
             CreateRemoteTextContentFileRef(REMOTE_CSS_CONTENT_FILE_HREF, CSS_CONTENT_TYPE, CSS_CONTENT_MIME_TYPE);
 
         public static EpubRemoteByteContentFileRef RemoteImageContentFileRef =>
-            CreateRemoteByteContentFileRef(REMOTE_IMAGE_CONTENT_FILE_HREF, IMAGE_CONTENT_TYPE, IMAGE_CONTENT_MIME_TYPE);
+            CreateRemoteByteContentFileRef(REMOTE_IMAGE_CONTENT_FILE_HREF, IMAGE_JPEG_CONTENT_TYPE, IMAGE_JPEG_CONTENT_MIME_TYPE);
 
         public static EpubRemoteByteContentFileRef RemoteFontContentFileRef =>
             CreateRemoteByteContentFileRef(REMOTE_FONT_CONTENT_FILE_HREF, FONT_CONTENT_TYPE, FONT_CONTENT_MIME_TYPE);
@@ -177,7 +177,7 @@ namespace VersOne.Epub.Test.Unit.TestData
             CreateLocalTextContentFileRef(NAV_FILE_NAME, HTML_CONTENT_TYPE, HTML_CONTENT_MIME_TYPE);
 
         public EpubLocalByteContentFileRef CoverFileRef =>
-            CreateLocalByteContentFileRef(COVER_FILE_NAME, IMAGE_CONTENT_TYPE, IMAGE_CONTENT_MIME_TYPE);
+            CreateLocalByteContentFileRef(COVER_FILE_NAME, IMAGE_JPEG_CONTENT_TYPE, IMAGE_JPEG_CONTENT_MIME_TYPE);
 
         public EpubLocalTextContentFileRef NcxFileRef =>
             CreateLocalTextContentFileRef(NCX_FILE_NAME, NCX_CONTENT_TYPE, NCX_CONTENT_MIME_TYPE);

@@ -10,5 +10,13 @@
                 TestEpubContent.Chapter2File
             ];
         }
+
+        public static List<EpubLocalTextContentFile> CreateMinimalTestEpubReadingOrderWithSvgContentDocument()
+        {
+            return
+            [
+                TestEpubContent.ImageSvgTextFile
+            ];
+        }
     }
 }
